@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { MarketStats, Ticker } from '@/app/ui/markets/market-overview';
-import MarketTabs from '@/app/ui/markets/market-tabs';
+import MarketPicker from '@/app/ui/markets/market-picker';
 import StockTable from '@/app/ui/markets/stock-table';
 import PageHeader from '@/app/ui/page-header';
 import Search from '@/app/ui/search';
 import MarketSignals from '@/app/ui/signals/market-signals';
 import {
   MarketStatsSkeleton,
-  MarketTabsSkeleton,
+  MarketPickerSkeleton,
   SearchSkeleton,
   SignalsSkeleton,
   StockTableSkeleton,
@@ -26,13 +26,15 @@ export default function Page(props: PageProps<'/'>) {
         title="Market overview"
         description="Live prices across six markets, updated every second."
       >
-        <Suspense fallback={<SearchSkeleton />}>
-          <Search placeholder="Search stocks…" />
-        </Suspense>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Suspense fallback={<MarketPickerSkeleton />}>
+            <MarketPicker searchParams={props.searchParams} />
+          </Suspense>
+          <Suspense fallback={<SearchSkeleton />}>
+            <Search placeholder="Search stocks…" />
+          </Suspense>
+        </div>
       </PageHeader>
-      <Suspense fallback={<MarketTabsSkeleton />}>
-        <MarketTabs searchParams={props.searchParams} />
-      </Suspense>
       <Suspense fallback={<TickerSkeleton />}>
         <Ticker searchParams={props.searchParams} />
       </Suspense>

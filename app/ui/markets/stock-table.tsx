@@ -21,6 +21,7 @@ import {
   type SortKey,
 } from '@/app/ui/markets/overview-params';
 import SectorFilter from '@/app/ui/markets/sector-filter';
+import Flag from '@/app/ui/flag';
 import Pagination from '@/app/ui/pagination';
 import SegmentedControl from '@/app/ui/segmented-control';
 import Sparkline from '@/app/ui/sparkline';
@@ -130,7 +131,12 @@ export default async function StockTable({
   return (
     <Card className="mt-4">
       <CardHeader
-        title={`${getMarket(market).name}`}
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Flag market={market} />
+            {getMarket(market).name}
+          </span>
+        }
         description={
           matching.length === 0
             ? `No ${noun} match`

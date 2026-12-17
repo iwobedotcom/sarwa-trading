@@ -27,7 +27,8 @@ export default function FeedStatusCard() {
           ? 'Streamed over WebSocket from the mock feed server.'
           : kind === 'simulated'
             ? 'Generated in your browser by the same engine.'
-            : null}
+            : null}{' '}
+        Every market trades around the clock here.
       </p>
     </div>
   );

@@ -165,10 +165,8 @@ export function SignalsSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-export function MarketTabsSkeleton() {
+export function MarketPickerSkeleton() {
   return (
-    <div className="mb-4 flex items-center justify-between gap-4">
-      <div className="h-10 w-[360px] max-w-full rounded-xl border border-border bg-surface-raised/60" />
-    </div>
+    <div className="h-10 w-full rounded-xl border border-border bg-surface/70 sm:w-60" />
   );
 }
