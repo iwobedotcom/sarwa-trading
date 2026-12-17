@@ -248,7 +248,7 @@ export default function CommandMenu() {
         className="flex h-9 items-center gap-2 rounded-xl border border-border bg-surface/60 px-2.5 text-sm text-muted transition-colors hover:border-border-strong hover:text-foreground lg:w-64"
       >
         <MagnifyingGlassIcon className="size-4 shrink-0" aria-hidden />
-        <span className="sr-only lg:not-sr-only">Search stocks…</span>
+        <span className="sr-only lg:not-sr-only">Search all markets…</span>
         <kbd className="ml-auto hidden rounded-md border border-border bg-surface-raised px-1.5 py-0.5 font-mono text-[11px] lg:inline">
           {isMac ? '⌘' : 'Ctrl '}K
         </kbd>
@@ -256,7 +256,7 @@ export default function CommandMenu() {
 
       <dialog
         ref={dialogRef}
-        aria-label="Search stocks and pages"
+        aria-label="Search all markets and pages"
         onClose={() => setOpen(false)}
         // A click on the dialog element itself (not its content) is a click on the backdrop.
         onClick={(event) => event.target === event.currentTarget && close()}
@@ -277,7 +277,7 @@ export default function CommandMenu() {
               activeItem ? `${listId}-${activeItem.id}` : undefined
             }
             aria-autocomplete="list"
-            placeholder="Search a stock or page…"
+            placeholder="Ticker or company, any market…"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
