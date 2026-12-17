@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   formatCurrency,
   formatSignedCurrency,
+  generatePagination,
+  parseMarket,
+  parsePage,
   parseChartType,
   parseRange,
 } from '@/app/lib/utils';
@@ -43,5 +46,29 @@ describe('formatCurrency', () => {
   it('signs changes in any currency', () => {
     expect(formatSignedCurrency(-0.42, 'AED')).toBe('-AED\u00a00.42');
     expect(formatSignedCurrency(12.5, 'GBX')).toBe('+12.50p');
+  });
+});
+
+describe('URL helpers', () => {
+  it('parses the market, defaulting to the US', () => {
+    expect(parseMarket('ae')).toBe('ae');
+    expect(parseMarket('JP')).toBe('jp');
+    expect(parseMarket('mars')).toBe('us');
+    expect(parseMarket(undefined)).toBe('us');
+  });
+
+  it('clamps the page to the available range', () => {
+    expect(parsePage('3', 7)).toBe(3);
+    expect(parsePage('99', 7)).toBe(7);
+    expect(parsePage('-2', 7)).toBe(1);
+    expect(parsePage('abc', 7)).toBe(1);
+    expect(parsePage(undefined, 0)).toBe(1);
+  });
+
+  it('collapses long page lists', () => {
+    expect(generatePagination(1, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(generatePagination(2, 10)).toEqual([1, 2, 3, '...', 9, 10]);
+    expect(generatePagination(9, 10)).toEqual([1, 2, '...', 8, 9, 10]);
+    expect(generatePagination(5, 10)).toEqual([1, '...', 4, 5, 6, '...', 10]);
   });
 });

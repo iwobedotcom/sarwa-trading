@@ -1,9 +1,11 @@
 import {
   CHART_TYPES,
   CURRENCY_DECIMALS,
+  MARKET_IDS,
   RANGES,
   type ChartType,
   type Currency,
+  type MarketId,
   type Range,
 } from '@/app/lib/definitions';
 
@@ -111,3 +113,45 @@ export const RANGE_LABELS: Record<Range, string> = {
   '1Y': 'Past year',
   ALL: 'Past 5 years',
 };
+
+/** Reads `?market=` safely; anything unexpected falls back to the US. */
+export const parseMarket = (value: string | string[] | undefined): MarketId =>
+  pick(MARKET_IDS, value, 'us');
+
+/** Reads `?page=` as a whole number from 1 to `totalPages`. */
+export function parsePage(
+  value: string | string[] | undefined,
+  totalPages: number,
+) {
+  const page = Number.parseInt(
+    Array.isArray(value) ? (value[0] ?? '') : (value ?? ''),
+    10,
+  );
+  if (!Number.isFinite(page) || page < 1) return 1;
+  return Math.min(page, Math.max(totalPages, 1));
+}
+
+/** Page numbers with ellipses, as in the next-learn dashboard: 1 2 3 … 9 10. */
+export function generatePagination(
+  currentPage: number,
+  totalPages: number,
+): (number | '...')[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  if (currentPage <= 3) {
+    return [1, 2, 3, '...', totalPages - 1, totalPages];
+  }
+  if (currentPage >= totalPages - 2) {
+    return [1, 2, '...', totalPages - 2, totalPages - 1, totalPages];
+  }
+  return [
+    1,
+    '...',
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    '...',
+    totalPages,
+  ];
+}

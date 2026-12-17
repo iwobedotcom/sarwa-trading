@@ -17,3 +17,4 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0011](0011-lightweight-charts-for-price-history.md) | Use TradingView Lightweight Charts for price history        |
 | [0012](0012-security-headers.md)                     | Static security headers, keeping Partial Prerendering       |
 | [0013](0013-market-signals.md)                       | Factual market signals derived from the price engine        |
+| [0014](0014-multiple-markets.md)                     | Six markets, each in its own currency                       |

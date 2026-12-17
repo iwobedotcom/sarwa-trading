@@ -89,7 +89,7 @@ export default function MarketBreadth({ initial }: { initial: Quote[] }) {
       </Stat>
       <Stat
         label="Average move"
-        footer={<span>Across all {quotes.length} stocks, 24h</span>}
+        footer={<span>Across all {quotes.length} listings, 24h</span>}
       >
         <ChangeBadge percent={Math.round(average * 100) / 100} />
       </Stat>

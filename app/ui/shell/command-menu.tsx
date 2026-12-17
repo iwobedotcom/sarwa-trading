@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { instruments } from '@/app/lib/market/instruments';
+import { getMarket } from '@/app/lib/market/markets';
 import { LivePrice } from '@/app/ui/live-price';
 import StockAvatar from '@/app/ui/stock-avatar';
 
@@ -33,6 +34,7 @@ type Item =
       href: string;
       name: string;
       symbol: string;
+      market: string;
     };
 
 const PAGES: Item[] = [
@@ -59,6 +61,7 @@ const STOCKS: Item[] = instruments.map((i) => ({
   href: `/stocks/${i.symbol}`,
   name: i.name,
   symbol: i.symbol,
+  market: getMarket(i.market).shortName,
 }));
 
 /** Ticker matches outrank name matches, and prefix matches outrank the rest. */
@@ -183,7 +186,12 @@ export default function CommandMenu() {
           <>
             <StockAvatar symbol={item.symbol} size="sm" />
             <span className="min-w-0 grow">
-              <span className="block text-sm font-semibold">{item.symbol}</span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                {item.symbol}
+                <span className="rounded border border-border px-1 text-[10px] font-medium text-subtle">
+                  {item.market}
+                </span>
+              </span>
               <span className="block truncate text-xs text-muted">
                 {item.name}
               </span>

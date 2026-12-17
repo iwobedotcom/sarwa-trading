@@ -256,7 +256,7 @@ export default function StockChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [candles, chartType, range, resolvedTheme]);
+  }, [candles, chartType, range, resolvedTheme, symbol]);
 
   // Stream live quotes into the last candle, opening a new one at each interval boundary.
   useEffect(() => {

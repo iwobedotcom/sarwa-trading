@@ -1,4 +1,11 @@
 import clsx from 'clsx';
+import { getInstrument } from '@/app/lib/market/instruments';
+
+/** Tokyo and Riyadh tickers are numbers, so those use the company's initial instead. */
+const monogram = (symbol: string) =>
+  /^[0-9]/.test(symbol)
+    ? (getInstrument(symbol)?.name.charAt(0) ?? symbol.charAt(0))
+    : symbol.charAt(0);
 
 /** Monogram tile for a ticker, so we don't ship third-party company logos. */
 export default function StockAvatar({
@@ -20,7 +27,7 @@ export default function StockAvatar({
         },
       )}
     >
-      {symbol.charAt(0)}
+      {monogram(symbol)}
     </span>
   );
 }

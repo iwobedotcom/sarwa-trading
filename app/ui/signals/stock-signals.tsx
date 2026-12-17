@@ -4,7 +4,7 @@ import LiveSignals from '@/app/ui/signals/live-signals';
 import SignalsDisclaimer from '@/app/ui/signals/signals-disclaimer';
 
 export default async function StockSignals({ symbol }: { symbol: string }) {
-  const inputs = await fetchSignalInputs(symbol);
+  const inputs = await fetchSignalInputs({ symbol });
   return (
     <Card className="mt-4">
       <CardHeader

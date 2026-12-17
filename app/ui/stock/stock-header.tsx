@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import type { Instrument } from '@/app/lib/definitions';
+import { getMarket } from '@/app/lib/market/markets';
 import { LiveChangeBadge } from '@/app/ui/live-price';
 import { StarButtonSkeleton } from '@/app/ui/skeletons';
 import StockAvatar from '@/app/ui/stock-avatar';
@@ -30,6 +31,10 @@ export default function StockHeader({
             ·
           </span>
           {instrument.sector}
+          <span aria-hidden className="mx-1.5 text-subtle">
+            ·
+          </span>
+          {getMarket(instrument.market).name}
         </p>
       </div>
       <Suspense fallback={<StarButtonSkeleton variant="pill" />}>

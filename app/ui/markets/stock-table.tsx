@@ -3,34 +3,29 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import Link from 'next/link';
 import {
-  fetchMarketSnapshot,
+  fetchMarketRows,
   fetchWatchlist,
   type MarketRow,
 } from '@/app/lib/data';
+import { getMarket } from '@/app/lib/market/markets';
+import { parsePage } from '@/app/lib/utils';
 import { Card, CardHeader } from '@/app/ui/card';
 import { LiveChangeBadge, LivePrice } from '@/app/ui/live-price';
+import {
+  overviewHref,
+  PAGE_SIZE,
+  parseOverviewParams,
+  type ListingType,
+  type SearchParams,
+  type SortDir,
+  type SortKey,
+} from '@/app/ui/markets/overview-params';
+import SectorFilter from '@/app/ui/markets/sector-filter';
+import Pagination from '@/app/ui/pagination';
+import SegmentedControl from '@/app/ui/segmented-control';
 import Sparkline from '@/app/ui/sparkline';
 import StockAvatar from '@/app/ui/stock-avatar';
 import StarButton from '@/app/ui/watchlist/star-button';
-
-type SearchParams = Record<string, string | string[] | undefined>;
-type SortKey = 'symbol' | 'price' | 'change';
-type SortDir = 'asc' | 'desc';
-
-const first = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
-function parseParams(params: SearchParams) {
-  const sortParam = first(params.sort);
-  const sort: SortKey =
-    sortParam === 'price' || sortParam === 'change' ? sortParam : 'symbol';
-  const dir: SortDir =
-    first(params.dir) === 'desc' || (!params.dir && sort !== 'symbol')
-      ? 'desc'
-      : 'asc';
-  const query = (first(params.query) ?? '').trim().toLowerCase();
-  return { sort, dir, query };
-}
 
 const sorters: Record<SortKey, (a: MarketRow, b: MarketRow) => number> = {
   symbol: (a, b) => a.instrument.symbol.localeCompare(b.instrument.symbol),
@@ -61,12 +56,7 @@ function SortHeader({
     : column === 'symbol'
       ? 'asc'
       : 'desc';
-  const query = first(params.query);
-  const href = `?${new URLSearchParams({
-    ...(query ? { query } : {}),
-    sort: column,
-    dir: nextDir,
-  })}`;
+  const href = overviewHref(params, { sort: column, dir: nextDir });
   const Icon =
     active && current.dir === 'asc' ? ChevronUpIcon : ChevronDownIcon;
 
@@ -103,46 +93,89 @@ export default async function StockTable({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const [params, rows, watchlist] = await Promise.all([
-    searchParams,
-    fetchMarketSnapshot(),
+  const params = await searchParams;
+  const { market, type, sector, query, sort, dir, page } =
+    parseOverviewParams(params);
+  const [rows, watchlist] = await Promise.all([
+    fetchMarketRows(market),
     fetchWatchlist(),
   ]);
-  const { sort, dir, query } = parseParams(params);
 
-  const visible = rows
+  const hasEtfs = rows.some((row) => row.instrument.assetClass === 'etf');
+  const ofType = rows.filter(
+    (row) => type === 'all' || row.instrument.assetClass === type,
+  );
+  const sectors = [
+    ...new Set(ofType.map((row) => row.instrument.sector)),
+  ].sort();
+  const matching = ofType
     .filter(
       ({ instrument }) =>
-        !query ||
-        instrument.symbol.toLowerCase().includes(query) ||
-        instrument.name.toLowerCase().includes(query),
+        (!sector || instrument.sector === sector) &&
+        (!query ||
+          instrument.symbol.toLowerCase().includes(query) ||
+          instrument.name.toLowerCase().includes(query)),
     )
     .sort((a, b) => sorters[sort](a, b) * (dir === 'asc' ? 1 : -1));
+
+  const totalPages = Math.ceil(matching.length / PAGE_SIZE);
+  const currentPage = parsePage(page, totalPages);
+  const from = (currentPage - 1) * PAGE_SIZE;
+  // Only this page renders, so only these rows subscribe to live prices.
+  const visible = matching.slice(from, from + PAGE_SIZE);
+  const filtered = Boolean(query || sector);
+  const noun =
+    type === 'etf' ? 'ETFs' : type === 'stock' ? 'stocks' : 'listings';
 
   return (
     <Card className="mt-4">
       <CardHeader
-        title="All stocks"
+        title={`${getMarket(market).name}`}
         description={
-          query
-            ? `${visible.length} of ${rows.length} match “${query}”`
-            : `${rows.length} stocks · prices update live`
+          matching.length === 0
+            ? `No ${noun} match`
+            : `${filtered ? `${matching.length} of ${ofType.length} ${noun} match` : `${ofType.length} ${noun}`}${totalPages > 1 ? ` · showing ${from + 1}–${from + visible.length}` : ''} · prices update live`
+        }
+        action={
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {hasEtfs ? (
+              <SegmentedControl
+                label="Listing type"
+                size="sm"
+                segments={(['all', 'stock', 'etf'] as ListingType[]).map(
+                  (t) => ({
+                    label:
+                      t === 'all' ? 'All' : t === 'stock' ? 'Stocks' : 'ETFs',
+                    href: overviewHref(params, { type: t, sector: undefined }),
+                    active: t === type,
+                  }),
+                )}
+              />
+            ) : null}
+            <SectorFilter sectors={sectors} />
+          </div>
         }
       />
 
       {visible.length === 0 ? (
         <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
           <MagnifyingGlassIcon className="size-8 text-subtle" aria-hidden />
-          <p className="font-medium">No stocks match “{query}”</p>
+          <p className="font-medium">
+            {query
+              ? `Nothing matches “${query}”${sector ? ` in ${sector}` : ''}`
+              : `No ${noun} in ${sector ?? 'this market'}`}
+          </p>
           <p className="text-sm text-muted">
-            Try a ticker like AAPL or a company name.
+            Try another market, a ticker like {rows[0]?.instrument.symbol}, or a
+            company name.
           </p>
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto px-2 pb-2">
           <table className="w-full border-separate border-spacing-0 text-sm">
             <caption className="sr-only">
-              Stocks with live prices, sortable by column
+              {getMarket(market).name} listings with live prices, sortable by
+              column
             </caption>
             <thead className="text-left text-xs text-muted">
               <tr>
@@ -243,6 +276,13 @@ export default async function StockTable({
               ))}
             </tbody>
           </table>
+          <div className="flex justify-center px-2 pt-3 pb-2">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              hrefFor={(n) => overviewHref(params, { page: String(n) })}
+            />
+          </div>
         </div>
       )}
     </Card>

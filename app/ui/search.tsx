@@ -14,6 +14,7 @@ export default function Search({ placeholder }: { placeholder: string }) {
     const params = new URLSearchParams(searchParams);
     if (term.trim()) params.set('query', term.trim());
     else params.delete('query');
+    params.delete('page');
     const search = params.toString();
     replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   }, 250);
