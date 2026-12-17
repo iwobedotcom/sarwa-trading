@@ -61,3 +61,52 @@ export function StockTableSkeleton({ rows = 10 }: { rows?: number }) {
     </Card>
   );
 }
+
+export function ChartSkeleton() {
+  return (
+    <Card className={clsx(shimmer, 'p-5 md:p-6')}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Bone className="h-10 w-48 md:h-12" />
+          <Bone className="mt-3 h-4 w-40" />
+        </div>
+        <Bone className="h-8 w-64 rounded-xl" />
+      </div>
+      <Bone className="mt-6 h-[316px] w-full rounded-xl md:h-[396px]" />
+    </Card>
+  );
+}
+
+export function KeyStatsSkeleton() {
+  return (
+    <Card className={clsx(shimmer, 'p-5 md:p-6')}>
+      <Bone className="h-4 w-20" />
+      <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i}>
+            <Bone className="h-3 w-16" />
+            <Bone className="mt-2 h-4 w-20" />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+export function RelatedStocksSkeleton() {
+  return (
+    <Card className={clsx(shimmer, 'p-5 md:p-6')}>
+      <Bone className="h-4 w-36" />
+      {Array.from({ length: 5 }, (_, i) => (
+        <div key={i} className="mt-5 flex items-center gap-3">
+          <Bone className="size-8 shrink-0 rounded-lg" />
+          <div className="grow">
+            <Bone className="h-3.5 w-12" />
+            <Bone className="mt-2 h-3 w-24" />
+          </div>
+          <Bone className="h-3.5 w-16" />
+        </div>
+      ))}
+    </Card>
+  );
+}
