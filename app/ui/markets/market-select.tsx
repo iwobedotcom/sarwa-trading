@@ -40,10 +40,11 @@ export default function MarketSelect({
 
   useEffect(() => {
     if (!open) return;
-    // Start on the current market, like a native select.
+    // Start on the current market, like a native select. preventScroll: focusing an option
+    // further down would otherwise scroll the page as the menu opens.
     links()
       .find((a) => a.getAttribute('aria-current'))
-      ?.focus();
+      ?.focus({ preventScroll: true });
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -67,7 +68,9 @@ export default function MarketSelect({
     const items = links();
     const index = items.indexOf(document.activeElement as HTMLAnchorElement);
     const step = event.key === 'ArrowDown' ? 1 : -1;
-    items[(index + step + items.length) % items.length]?.focus();
+    items[(index + step + items.length) % items.length]?.focus({
+      preventScroll: true,
+    });
   }
 
   return (
@@ -102,7 +105,7 @@ export default function MarketSelect({
       <div
         id={listId}
         hidden={!open}
-        className="absolute right-0 z-30 mt-2 w-full min-w-72 overflow-hidden rounded-2xl border border-border-strong bg-surface p-1.5 shadow-frame motion-safe:animate-enter"
+        className="absolute top-full left-0 z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] min-w-full overflow-hidden rounded-2xl border border-border-strong bg-surface p-1.5 shadow-frame motion-safe:animate-enter"
       >
         <p className="px-2.5 pt-1.5 pb-2 text-[11px] font-medium tracking-[0.12em] text-subtle uppercase">
           Markets
