@@ -47,3 +47,34 @@ export type ConnectionStatus =
 
 export const CHART_TYPES = ['line', 'candle'] as const;
 export type ChartType = (typeof CHART_TYPES)[number];
+
+/** Per-stock statistics from completed days, the input for market signals. */
+export type MarketFacts = {
+  symbol: string;
+  high30: number;
+  low30: number;
+  high52: number;
+  low52: number;
+  ma50: number;
+  /** Last completed day's close, to detect a fresh cross of the 50-day average. */
+  previousClose: number;
+  /** Consecutive completed days closing higher (positive) or lower (negative). */
+  streak: number;
+  /** Last completed day's volume relative to the 20 days before it. */
+  volumeRatio: number;
+};
+
+export type SignalKind =
+  'range-high' | 'range-low' | 'big-move' | 'streak' | 'ma-cross' | 'volume';
+
+/** A factual market event (never a recommendation). */
+export type Signal = {
+  id: string;
+  symbol: string;
+  kind: SignalKind;
+  direction: 'up' | 'down' | 'neutral';
+  title: string;
+  detail: string;
+  /** Higher sorts first; comparable across kinds. */
+  strength: number;
+};

@@ -1,9 +1,16 @@
 import { io } from 'next/cache';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
-import type { Candle, Instrument, Quote, Range } from '@/app/lib/definitions';
+import type {
+  Candle,
+  Instrument,
+  MarketFacts,
+  Quote,
+  Range,
+} from '@/app/lib/definitions';
 import { getCandles, getSparkline, quoteAt } from '@/app/lib/market/engine';
 import { getInstrument, instruments } from '@/app/lib/market/instruments';
+import { computeFacts } from '@/app/lib/market/signals';
 import { parseWatchlist, WATCHLIST_COOKIE } from '@/app/lib/watchlist';
 
 export type MarketRow = {
@@ -128,4 +135,39 @@ export async function fetchWatchlistRows(): Promise<MarketRow[]> {
   ]);
   const bySymbol = new Map(rows.map((row) => [row.instrument.symbol, row]));
   return symbols.flatMap((symbol) => bySymbol.get(symbol) ?? []);
+}
+
+/** What the client needs to derive live signals for one stock. */
+export type SignalInput = { name: string; facts: MarketFacts; quote: Quote };
+
+const fetchAllFacts = cache(async (): Promise<Map<string, MarketFacts>> => {
+  await io();
+  try {
+    const now = Date.now();
+    return new Map(
+      instruments.map((instrument) => [
+        instrument.symbol,
+        computeFacts(instrument, now),
+      ]),
+    );
+  } catch (error) {
+    console.error('Signals error:', error);
+    throw new Error('Failed to load market signals.');
+  }
+});
+
+/** Signal inputs for the whole market, or for one stock when `symbol` is given. */
+export async function fetchSignalInputs(
+  symbol?: string,
+): Promise<SignalInput[]> {
+  const [facts, rows] = await Promise.all([
+    fetchAllFacts(),
+    fetchMarketSnapshot(),
+  ]);
+  return rows
+    .filter((row) => !symbol || row.instrument.symbol === symbol)
+    .flatMap(({ instrument, quote }) => {
+      const f = facts.get(instrument.symbol);
+      return f ? [{ name: instrument.name, facts: f, quote }] : [];
+    });
 }
