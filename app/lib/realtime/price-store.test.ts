@@ -158,3 +158,83 @@ describe('price store', () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('feed health', () => {
+  function setup() {
+    const fake = createFakeFeed();
+    const store = createPriceStore(fake.feed, {
+      staleAfter: 5_000,
+      reconnectGrace: 1_500,
+    });
+    const listener = vi.fn();
+    store.subscribeStatus(listener);
+    store.retain('AAPL');
+    fake.setStatus('live');
+    return { ...fake, store, listener };
+  }
+
+  it('stays fresh while quotes keep arriving', () => {
+    const { store, emit } = setup();
+    for (let t = 1; t <= 10; t++) {
+      vi.advanceTimersByTime(1_000);
+      emit(quote('AAPL', 100 + t, Date.now()));
+    }
+    expect(store.getHealth()).toMatchObject({ status: 'live', stale: false });
+  });
+
+  it('ignores a reconnect that recovers within the grace period', () => {
+    const { store, setStatus, listener } = setup();
+    listener.mockClear();
+    setStatus('reconnecting');
+    vi.advanceTimersByTime(1_000);
+    expect(store.getHealth().stale).toBe(false);
+    setStatus('live');
+    vi.advanceTimersByTime(1_000);
+    expect(store.getHealth()).toMatchObject({ status: 'live', stale: false });
+  });
+
+  it('goes stale when the connection stays down, keeping the last quote time', () => {
+    const { store, emit, setStatus } = setup();
+    emit(quote('AAPL', 101, 42_000));
+    setStatus('reconnecting');
+    vi.advanceTimersByTime(1_500);
+    expect(store.getHealth()).toEqual({
+      status: 'reconnecting',
+      stale: true,
+      asOf: 42_000,
+    });
+
+    setStatus('live');
+    expect(store.getHealth().stale).toBe(false);
+  });
+
+  it('detects a silent stall even when the socket reports live', () => {
+    const { store, emit } = setup();
+    emit(quote('AAPL', 101, Date.now()));
+    vi.advanceTimersByTime(4_500);
+    expect(store.getHealth().stale).toBe(false);
+    vi.advanceTimersByTime(1_000);
+    expect(store.getHealth()).toMatchObject({ status: 'live', stale: true });
+
+    emit(quote('AAPL', 102, Date.now()));
+    vi.advanceTimersByTime(500);
+    expect(store.getHealth().stale).toBe(false);
+  });
+
+  it('does not flag silence when nothing is subscribed', () => {
+    const fake = createFakeFeed();
+    const store = createPriceStore(fake.feed, { unsubscribeDelay: 0 });
+    store.subscribeStatus(() => {});
+    fake.setStatus('live');
+    vi.advanceTimersByTime(60_000);
+    expect(store.getHealth().stale).toBe(false);
+  });
+
+  it('keeps the same snapshot between changes', () => {
+    const { store, emit } = setup();
+    const before = store.getHealth();
+    emit(quote('AAPL', 101, Date.now()));
+    vi.advanceTimersByTime(1_000);
+    expect(store.getHealth()).toBe(before);
+  });
+});

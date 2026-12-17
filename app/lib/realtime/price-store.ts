@@ -10,6 +10,23 @@ export type PriceEntry = {
 
 type Listener = () => void;
 
+export type FeedHealth = {
+  status: ConnectionStatus;
+  /** True when the prices on screen can no longer be trusted to be current. */
+  stale: boolean;
+  /** Market time of the newest quote received, for "prices as of …". */
+  asOf: number | null;
+};
+
+type StoreOptions = {
+  unsubscribeDelay?: number;
+  /** A live socket that sends nothing for this long counts as stalled. */
+  staleAfter?: number;
+  /** Reconnects quicker than this don't flag prices as stale, to avoid flicker. */
+  reconnectGrace?: number;
+  now?: () => number;
+};
+
 /**
  * Client-side cache of live quotes, designed for `useSyncExternalStore`.
  *
@@ -19,10 +36,17 @@ type Listener = () => void;
  *   between pages that share symbols doesn't churn the socket.
  * - Entries are immutable; each update replaces the object, which is what
  *   `useSyncExternalStore` uses to detect changes.
+ * - A watchdog derives feed health: prices are stale when the connection has been down
+ *   past a short grace period, or when it claims to be live but has gone silent.
  */
 export function createPriceStore(
   feed: PriceFeed,
-  { unsubscribeDelay = 5_000 }: { unsubscribeDelay?: number } = {},
+  {
+    unsubscribeDelay = 5_000,
+    staleAfter = 5_000,
+    reconnectGrace = 1_500,
+    now = Date.now,
+  }: StoreOptions = {},
 ) {
   const entries = new Map<string, PriceEntry>();
   const symbolListeners = new Map<string, Set<Listener>>();
@@ -32,15 +56,44 @@ export function createPriceStore(
   const groupSnapshots = new Map<string, (PriceEntry | undefined)[]>();
   let status: ConnectionStatus = 'connecting';
   let started = false;
+  let statusSince = now();
+  let lastActivity = now();
+  let newestQuoteAt: number | null = null;
+  let health: FeedHealth = { status, stale: false, asOf: null };
+  let watchdog: ReturnType<typeof setInterval> | undefined;
 
   function ensureStarted() {
     if (started) return;
     started = true;
+    lastActivity = now();
     feed.start({ onQuotes: applyQuotes, onStatus: setStatus });
+    watchdog = setInterval(checkHealth, 500);
+  }
+
+  const isRetainingAny = () => [...refCounts.values()].some((n) => n > 0);
+
+  function checkHealth() {
+    const t = now();
+    // Browsers throttle timers in background tabs; silence there is expected, not a fault.
+    if (typeof document !== 'undefined' && document.hidden) lastActivity = t;
+
+    const down = status === 'reconnecting' || status === 'offline';
+    const stale =
+      (down && t - statusSince >= reconnectGrace) ||
+      (isRetainingAny() && t - lastActivity >= staleAfter);
+
+    if (stale !== health.stale || status !== health.status) {
+      // asOf is captured only here, not per tick: it matters once prices go stale, and a
+      // new snapshot every second would re-render every status subscriber for nothing.
+      health = { status, stale, asOf: newestQuoteAt };
+      statusListeners.forEach((listener) => listener());
+    }
   }
 
   function applyQuotes(quotes: Quote[]) {
+    lastActivity = now();
     for (const quote of quotes) {
+      newestQuoteAt = Math.max(newestQuoteAt ?? 0, quote.timestamp);
       const previous = entries.get(quote.symbol);
       if (previous && quote.timestamp <= previous.quote.timestamp) continue;
       entries.set(quote.symbol, {
@@ -56,7 +109,10 @@ export function createPriceStore(
   function setStatus(next: ConnectionStatus) {
     if (next === status) return;
     status = next;
-    statusListeners.forEach((listener) => listener());
+    statusSince = now();
+    // A fresh connection gets a full silence window before it can be called stalled.
+    if (next === 'live') lastActivity = now();
+    checkHealth();
   }
 
   return {
@@ -139,7 +195,13 @@ export function createPriceStore(
       return status;
     },
 
+    /** Status, staleness and "as of" time. Same object until status or staleness changes. */
+    getHealth(): FeedHealth {
+      return health;
+    },
+
     destroy() {
+      clearInterval(watchdog);
       pendingRelease.forEach((timer) => clearTimeout(timer));
       feed.stop();
     },

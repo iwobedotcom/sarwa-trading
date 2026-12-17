@@ -5,6 +5,7 @@ import type { ConnectionStatus, Quote } from '@/app/lib/definitions';
 import { createDefaultFeed } from '@/app/lib/realtime/feed-config';
 import {
   createPriceStore,
+  type FeedHealth,
   type PriceEntry,
   type PriceStore,
 } from '@/app/lib/realtime/price-store';
@@ -82,6 +83,21 @@ export function useConnectionStatus(): ConnectionStatus {
     (listener) => getStore().subscribeStatus(listener),
     () => getStore().getStatus(),
     () => 'connecting',
+  );
+}
+
+const SERVER_HEALTH: FeedHealth = {
+  status: 'connecting',
+  stale: false,
+  asOf: null,
+};
+
+/** Connection status plus whether prices on screen are stale, and as of when. */
+export function useFeedHealth(): FeedHealth {
+  return useSyncExternalStore(
+    (listener) => getStore().subscribeStatus(listener),
+    () => getStore().getHealth(),
+    () => SERVER_HEALTH,
   );
 }
 
