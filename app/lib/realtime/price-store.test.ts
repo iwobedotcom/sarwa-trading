@@ -1,0 +1,141 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Quote } from '@/app/lib/definitions';
+import type { FeedHandlers, PriceFeed } from '@/app/lib/realtime/price-feed';
+import { createPriceStore } from '@/app/lib/realtime/price-store';
+
+function createFakeFeed() {
+  let handlers: FeedHandlers | null = null;
+  const feed = {
+    kind: 'simulated' as const,
+    start: vi.fn((next: FeedHandlers) => {
+      handlers = next;
+    }),
+    stop: vi.fn(),
+    subscribe: vi.fn(),
+    unsubscribe: vi.fn(),
+  } satisfies PriceFeed;
+  return {
+    feed,
+    emit: (...quotes: Quote[]) => handlers?.onQuotes(quotes),
+    setStatus: (status: Parameters<FeedHandlers['onStatus']>[0]) =>
+      handlers?.onStatus(status),
+  };
+}
+
+const quote = (symbol: string, price: number, timestamp: number): Quote => ({
+  symbol,
+  price,
+  change: 0,
+  changePercent: 0,
+  timestamp,
+});
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe('price store', () => {
+  it('subscribes the feed once per symbol, however many components retain it', () => {
+    const { feed } = createFakeFeed();
+    const store = createPriceStore(feed);
+
+    store.retain('AAPL');
+    store.retain('AAPL');
+    store.retain('MSFT');
+
+    expect(feed.start).toHaveBeenCalledOnce();
+    expect(feed.subscribe.mock.calls).toEqual([[['AAPL']], [['MSFT']]]);
+  });
+
+  it('unsubscribes only after the last release and a grace period', () => {
+    const { feed } = createFakeFeed();
+    const store = createPriceStore(feed, { unsubscribeDelay: 1_000 });
+
+    const releaseA = store.retain('AAPL');
+    const releaseB = store.retain('AAPL');
+    releaseA();
+    releaseA(); // double release is harmless
+    vi.advanceTimersByTime(5_000);
+    expect(feed.unsubscribe).not.toHaveBeenCalled();
+
+    releaseB();
+    vi.advanceTimersByTime(999);
+    expect(feed.unsubscribe).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(feed.unsubscribe).toHaveBeenCalledWith(['AAPL']);
+  });
+
+  it('keeps the subscription when a symbol is re-retained during the grace period', () => {
+    const { feed } = createFakeFeed();
+    const store = createPriceStore(feed, { unsubscribeDelay: 1_000 });
+
+    store.retain('AAPL')();
+    vi.advanceTimersByTime(500);
+    store.retain('AAPL'); // e.g. navigating to another page that shows AAPL
+    vi.advanceTimersByTime(5_000);
+
+    expect(feed.unsubscribe).not.toHaveBeenCalled();
+    expect(feed.subscribe).toHaveBeenCalledOnce();
+  });
+
+  it('notifies only listeners of the symbol that ticked, with the move direction', () => {
+    const { feed, emit } = createFakeFeed();
+    const store = createPriceStore(feed);
+    const aaplListener = vi.fn();
+    const msftListener = vi.fn();
+    store.subscribeSymbol('AAPL', aaplListener);
+    store.subscribeSymbol('MSFT', msftListener);
+    store.retain('AAPL');
+
+    emit(quote('AAPL', 100, 1_000));
+    emit(quote('AAPL', 101, 2_000));
+    expect(store.getEntry('AAPL')).toEqual({
+      quote: quote('AAPL', 101, 2_000),
+      direction: 'up',
+    });
+    emit(quote('AAPL', 99.5, 3_000));
+    expect(store.getEntry('AAPL')?.direction).toBe('down');
+
+    expect(aaplListener).toHaveBeenCalledTimes(3);
+    expect(msftListener).not.toHaveBeenCalled();
+  });
+
+  it('ignores out-of-order quotes and keeps entries immutable', () => {
+    const { feed, emit } = createFakeFeed();
+    const store = createPriceStore(feed);
+    store.retain('AAPL');
+
+    emit(quote('AAPL', 100, 2_000));
+    const first = store.getEntry('AAPL');
+    emit(quote('AAPL', 50, 1_000));
+    expect(store.getEntry('AAPL')).toBe(first);
+
+    emit(quote('AAPL', 100.5, 3_000));
+    expect(store.getEntry('AAPL')).not.toBe(first);
+  });
+
+  it('drops cached quotes once a symbol is fully released, so they never go stale', () => {
+    const { feed, emit } = createFakeFeed();
+    const store = createPriceStore(feed, { unsubscribeDelay: 1_000 });
+    const release = store.retain('AAPL');
+    emit(quote('AAPL', 100, 1_000));
+
+    release();
+    vi.advanceTimersByTime(1_000);
+    expect(store.getEntry('AAPL')).toBeUndefined();
+  });
+
+  it('tracks connection status and notifies status listeners on change only', () => {
+    const { feed, setStatus } = createFakeFeed();
+    const store = createPriceStore(feed);
+    const listener = vi.fn();
+    store.subscribeStatus(listener);
+
+    expect(store.getStatus()).toBe('connecting');
+    setStatus('live');
+    setStatus('live');
+    setStatus('reconnecting');
+
+    expect(store.getStatus()).toBe('reconnecting');
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});

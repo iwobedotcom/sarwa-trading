@@ -9,15 +9,16 @@ Prices must update live over a socket, and the brief allows a mocked backend as 
 
 ## Decision
 
-- **Deterministic price engine:** a seeded random walk generates prices. History, the server-rendered first price and live ticks all come from the same engine, so the chart and the live price always agree.
+- **Deterministic price engine:** prices are a pure function of instrument and time (see decision 0009). History, the server-rendered first price and live ticks all come from the same engine, so the chart and the live price always agree.
 - **Mock market server:** `server/` contains a small Node WebSocket server. Clients send `subscribe`/`unsubscribe` messages for symbols and receive tick messages, much like a real market-data API. `pnpm dev` starts it alongside Next.
 - **`PriceFeed` interface:** the client depends only on this interface, which has two implementations:
-  - `WebSocketFeed`, used when a socket URL is configured;
-  - `SimulatedFeed`, which runs the same engine in the browser, used when no URL is set (for example on a Vercel preview).
+  - `createWebSocketFeed`, used when a socket URL is configured, and by default in development;
+  - `createSimulatedFeed`, which runs the same engine in the browser. It is used when `NEXT_PUBLIC_MARKET_FEED_URL=simulated`, or by default in production builds (for example on a Vercel preview). `app/lib/realtime/feed-config.ts` makes the choice.
 
   A real provider can be added as a third implementation without touching the UI.
 
-- **Client price store:** built on `useSyncExternalStore`. Each component subscribes to just the symbols it shows, so a tick re-renders only the rows that changed. The store reconnects with exponential backoff and reports the connection state (live, reconnecting or offline).
+- **Client price store** (`price-store.ts`): built on `useSyncExternalStore`. Each component subscribes to just the symbols it shows, so a tick re-renders only the rows that changed. Subscriptions are reference-counted and released after a short grace period, so moving between pages that share symbols doesn't churn the socket.
+- **Resilience:** the WebSocket feed reconnects with exponential backoff and jitter, re-subscribes after every reconnect, and waits for the browser's `online` event while offline. The connection state (connecting, live, reconnecting, offline) is shown in the top bar.
 
 ## Alternatives considered
 
