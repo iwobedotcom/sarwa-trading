@@ -1,8 +1,14 @@
 import type { ConnectionStatus, Quote } from '@/app/lib/definitions';
 
+/** Where prices come from right now. `fallback` is the in-browser engine standing in
+ * for a feed server it can't reach. */
+export type FeedSource = 'websocket' | 'simulated' | 'fallback';
+
 export type FeedHandlers = {
   onQuotes: (quotes: Quote[]) => void;
   onStatus: (status: ConnectionStatus) => void;
+  /** Called when a feed switches source mid-session; see `createFallbackFeed`. */
+  onSource?: (source: FeedSource) => void;
 };
 
 /**

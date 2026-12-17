@@ -19,6 +19,8 @@ function createFakeFeed() {
     emit: (...quotes: Quote[]) => handlers?.onQuotes(quotes),
     setStatus: (status: Parameters<FeedHandlers['onStatus']>[0]) =>
       handlers?.onStatus(status),
+    setSource: (source: Parameters<NonNullable<FeedHandlers['onSource']>>[0]) =>
+      handlers?.onSource?.(source),
   };
 }
 
@@ -236,5 +238,18 @@ describe('feed health', () => {
     emit(quote('AAPL', 101, Date.now()));
     vi.advanceTimersByTime(1_000);
     expect(store.getHealth()).toBe(before);
+  });
+
+  it('reports which source is live and tells status subscribers when it changes', () => {
+    const { feed, setSource } = createFakeFeed();
+    const store = createPriceStore(feed);
+    const listener = vi.fn();
+    store.subscribeStatus(listener);
+    store.retain('AAPL');
+    expect(store.getSource()).toBe('simulated');
+
+    setSource('fallback');
+    expect(store.getSource()).toBe('fallback');
+    expect(listener).toHaveBeenCalled();
   });
 });

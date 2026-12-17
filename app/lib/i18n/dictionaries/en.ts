@@ -26,6 +26,8 @@ export const en = {
       'Streaming simulated prices from the market feed server over WebSocket.',
     feedSimulated:
       'Simulating prices in your browser (no feed server configured).',
+    feedFallback:
+      "Can't reach the market feed server, so prices are simulated in your browser until it's back.",
   },
   status: {
     live: 'Live',
@@ -42,6 +44,8 @@ export const en = {
     offline: 'You are offline. Prices are paused.',
     websocket: 'Streamed over WebSocket from the mock feed server.',
     simulated: 'Generated in your browser by the same engine.',
+    fallback:
+      "The feed server isn't reachable, so the same engine runs in your browser until it's back.",
     aroundTheClock: 'Every market trades around the clock here.',
   },
   feedBanner: {

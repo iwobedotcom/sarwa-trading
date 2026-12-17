@@ -75,4 +75,38 @@ test.describe('live price feed', () => {
     await expect(page.locator('html')).toHaveAttribute('data-feed', 'fresh');
     await expectPricesToMove(page);
   });
+
+  test('falls back to the in-browser engine while the feed server is unreachable', async ({
+    page,
+  }) => {
+    // "down" refuses every connection, like a sleeping or missing server.
+    let mode: 'down' | 'up' = 'down';
+    await page.routeWebSocket(FEED, (ws) => {
+      if (mode === 'up') ws.connectToServer();
+      else void ws.close({ code: 1011 });
+    });
+    const status = page
+      .getByRole('status')
+      .filter({ hasText: 'Price feed status' });
+
+    await page.goto('/en');
+    await expect(status).toHaveAttribute(
+      'title',
+      /Can't reach the market feed server/,
+    );
+    await expect(page.getByText(/feed server isn't reachable/)).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-feed', 'fresh');
+    await expectPricesToMove(page);
+
+    // The socket keeps retrying (with backoff) and takes over once the server is back.
+    mode = 'up';
+    await expect(status).toHaveAttribute(
+      'title',
+      /from the market feed server over WebSocket/,
+      {
+        timeout: 30_000,
+      },
+    );
+    await expectPricesToMove(page);
+  });
 });

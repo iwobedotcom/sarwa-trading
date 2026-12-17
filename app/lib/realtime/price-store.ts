@@ -1,5 +1,5 @@
 import type { ConnectionStatus, Quote } from '@/app/lib/definitions';
-import type { PriceFeed } from '@/app/lib/realtime/price-feed';
+import type { FeedSource, PriceFeed } from '@/app/lib/realtime/price-feed';
 import { directionOf, type Direction } from '@/app/lib/utils';
 
 export type PriceEntry = {
@@ -60,13 +60,21 @@ export function createPriceStore(
   let lastActivity = now();
   let newestQuoteAt: number | null = null;
   let health: FeedHealth = { status, stale: false, asOf: null };
+  let source: FeedSource = feed.kind;
   let watchdog: ReturnType<typeof setInterval> | undefined;
 
   function ensureStarted() {
     if (started) return;
     started = true;
     lastActivity = now();
-    feed.start({ onQuotes: applyQuotes, onStatus: setStatus });
+    feed.start({
+      onQuotes: applyQuotes,
+      onStatus: setStatus,
+      onSource: (next) => {
+        source = next;
+        statusListeners.forEach((listener) => listener());
+      },
+    });
     watchdog = setInterval(checkHealth, 500);
   }
 
@@ -116,7 +124,8 @@ export function createPriceStore(
   }
 
   return {
-    feedKind: feed.kind,
+    /** Where prices come from right now; changes notify status subscribers. */
+    getSource: () => source,
 
     /** Declare that a component needs live updates for `symbol`. Returns a release function. */
     retain(symbol: string) {

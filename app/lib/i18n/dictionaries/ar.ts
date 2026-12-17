@@ -25,6 +25,8 @@ export const ar: Dictionary = {
     feedStatus: 'حالة بث الأسعار:',
     feedWebsocket: 'أسعار محاكاة تُبث من خادم السوق عبر WebSocket.',
     feedSimulated: 'تتم محاكاة الأسعار في متصفحك (لا يوجد خادم بث).',
+    feedFallback:
+      'تعذّر الوصول إلى خادم بث السوق، لذا تتم محاكاة الأسعار في متصفحك حتى يعود.',
   },
   status: {
     live: 'مباشر',
@@ -41,6 +43,7 @@ export const ar: Dictionary = {
     offline: 'أنت غير متصل. الأسعار متوقفة مؤقتًا.',
     websocket: 'تُبث عبر WebSocket من خادم السوق التجريبي.',
     simulated: 'تُولَّد في متصفحك بالمحرك نفسه.',
+    fallback: 'خادم البث غير متاح، لذا يعمل المحرك نفسه في متصفحك حتى يعود.',
     aroundTheClock: 'جميع الأسواق هنا تتداول على مدار الساعة.',
   },
   feedBanner: {

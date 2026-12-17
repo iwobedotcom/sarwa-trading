@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { ConnectionStatus, Quote } from '@/app/lib/definitions';
 import { createDefaultFeed } from '@/app/lib/realtime/feed-config';
+import type { FeedSource } from '@/app/lib/realtime/price-feed';
 import {
   createPriceStore,
   type FeedHealth,
@@ -101,10 +102,10 @@ export function useFeedHealth(): FeedHealth {
   );
 }
 
-export function useFeedKind() {
+export function useFeedSource(): FeedSource | null {
   return useSyncExternalStore(
-    noop,
-    () => getStore().feedKind,
+    (listener) => getStore().subscribeStatus(listener),
+    () => getStore().getSource(),
     () => null,
   );
 }

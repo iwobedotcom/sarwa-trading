@@ -21,3 +21,4 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0015](0015-recently-viewed-and-activity.md)         | Recently viewed and your activity, kept in the browser                  |
 | [0016](0016-english-and-arabic.md)                   | English and Arabic, with a right-to-left layout                         |
 | [0018](0018-testing-strategy.md)                     | Three layers of tests: logic, components, and the real app in a browser |
+| [0019](0019-fallback-to-the-browser-engine.md)       | Fall back to the in-browser engine while the feed server is unreachable |

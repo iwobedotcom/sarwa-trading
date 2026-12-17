@@ -1,4 +1,5 @@
 import type { PriceFeed } from '@/app/lib/realtime/price-feed';
+import { createFallbackFeed } from '@/app/lib/realtime/fallback-feed';
 import { createSimulatedFeed } from '@/app/lib/realtime/simulated-feed';
 import { createWebSocketFeed } from '@/app/lib/realtime/websocket-feed';
 
@@ -12,16 +13,24 @@ const LOCAL_FEED_PORT = 4001;
  * - unset: the feed server that `pnpm dev` and `pnpm start` run next to the app.
  *
  * Hosts that run only the Next.js app (Vercel, say) set `simulated` or a `wss://` URL.
+ *
+ * A feed server that can't be reached (asleep on a free host, say) is covered by the
+ * in-browser engine until it is back; see `createFallbackFeed`.
  */
 export function createDefaultFeed(): PriceFeed {
   const configured = process.env.NEXT_PUBLIC_MARKET_FEED_URL?.trim();
 
   if (configured === 'simulated') return createSimulatedFeed();
-  if (configured) return createWebSocketFeed(configured);
+  if (configured) return withFallback(createWebSocketFeed(configured));
 
   // Same host the page came from, so it also works when opened from a phone on the LAN.
   const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-  return createWebSocketFeed(
-    `${protocol}://${window.location.hostname}:${LOCAL_FEED_PORT}`,
+  return withFallback(
+    createWebSocketFeed(
+      `${protocol}://${window.location.hostname}:${LOCAL_FEED_PORT}`,
+    ),
   );
 }
+
+const withFallback = (feed: PriceFeed) =>
+  createFallbackFeed(feed, createSimulatedFeed());
