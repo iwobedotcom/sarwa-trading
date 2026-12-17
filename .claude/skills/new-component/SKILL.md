@@ -18,7 +18,7 @@ Read `CLAUDE.md` first: its conventions and design direction apply.
 
 Default to a Server Component. Make it a client component (`'use client'`) only if it needs state, effects, browser APIs, event handlers or live price subscriptions. In that case split out the smallest interactive part and keep the parent on the server.
 
-Live prices: read them through the hooks in `app/lib/realtime/` (e.g. `usePrice(symbol)`). Never open a socket inside a component.
+Live prices: use `LivePrice` / `LiveChangeBadge` (`app/ui/live-price.tsx`) or the `useQuote(symbol, initial)` hook from `app/lib/realtime/hooks.ts`, passing the server-rendered quote as `initial`. Never open a socket inside a component.
 
 ## Checklist
 

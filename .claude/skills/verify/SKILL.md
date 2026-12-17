@@ -17,4 +17,5 @@ Rules:
 
 - Never silence a failure with `eslint-disable`, `@ts-ignore`, `any` or a skipped test unless the user agrees. If one is truly needed, add a comment saying why.
 - Report the result as a short list: each step passed or failed, plus what you changed to fix it.
+- After changing dependencies, also run `CI=true pnpm install --frozen-lockfile`. CI rejects install scripts that are neither allowed nor denied in `pnpm-workspace.yaml`, even though a local install only warns. Prefer denying them (`false`) unless the package truly needs its script.
 - If a step fails for a reason outside the change you're working on, say so instead of widening the change.
