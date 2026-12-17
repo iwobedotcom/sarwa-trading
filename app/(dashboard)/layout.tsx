@@ -1,6 +1,7 @@
 import FeedHealthBanner from '@/app/ui/shell/feed-health-banner';
 import SideNav from '@/app/ui/shell/side-nav';
 import TopBar from '@/app/ui/shell/top-bar';
+import WatchlistSync from '@/app/ui/watchlist/watchlist-sync';
 
 // On desktop the app floats as a rounded panel on the canvas; on mobile it fills the screen.
 export default function Layout({ children }: LayoutProps<'/'>) {
@@ -23,6 +24,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           />
           <TopBar />
           <FeedHealthBanner />
+          <WatchlistSync />
           <main
             id="main"
             tabIndex={-1}

@@ -9,7 +9,7 @@ Users star stocks, and every screen must reflect it. There are no user accounts.
 
 ## Decision
 
-The watchlist is a list of symbols stored in an `httpOnly` cookie. It is read on the server in `app/lib/data.ts` and changed by a `setStarred(symbol, starred)` Server Action in `app/lib/actions.ts`, which checks its input with zod. It sets membership rather than flipping it, so a repeated or late request can never undo itself. Setting the cookie makes Next re-render the current page, so every star, list and the sidebar count update in the same round trip. The cookie is parsed defensively (unknown symbols dropped, de-duplicated, capped at 50) in `app/lib/watchlist.ts`. The star button uses `useOptimistic`, so it flips instantly and rolls back if the action fails.
+The watchlist is a list of symbols stored in an `httpOnly` cookie. It is read on the server in `app/lib/data.ts` and changed by a `setStarred(symbol, starred)` Server Action in `app/lib/actions.ts`, which checks its input with zod. It sets membership rather than flipping it, so a repeated or late request can never undo itself. Setting the cookie makes Next re-render the current page, so every star, list and the sidebar count update in the same round trip. The cookie is parsed defensively (unknown symbols dropped, de-duplicated, capped at 50) in `app/lib/watchlist.ts`. The star button uses `useOptimistic`, so it flips instantly and rolls back if the action fails. Other open tabs hear about each change over a `BroadcastChannel` and refresh from the server, so a star in one tab shows up in every tab.
 
 ## Alternatives considered
 

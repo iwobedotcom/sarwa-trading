@@ -5,6 +5,7 @@ import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import clsx from 'clsx';
 import { useOptimistic, useState, useTransition } from 'react';
 import { setStarred } from '@/app/lib/actions';
+import { announceWatchlistChange } from '@/app/lib/watchlist-sync';
 
 /**
  * Stars or unstars a stock. The star flips immediately (optimistic); the Server Action
@@ -32,7 +33,8 @@ export default function StarButton({
     startTransition(async () => {
       setOptimistic(next);
       const result = await setStarred(symbol, next);
-      if (!result.ok) setError(result.message);
+      if (result.ok) announceWatchlistChange({ symbol, starred: next });
+      else setError(result.message);
     });
   }
 
