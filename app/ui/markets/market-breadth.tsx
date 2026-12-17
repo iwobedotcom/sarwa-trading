@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import Link from 'next/link';
 import type { Quote } from '@/app/lib/definitions';
 import { useQuotes } from '@/app/lib/realtime/hooks';
@@ -11,15 +12,31 @@ function Stat({
   label,
   children,
   footer,
+  fitChars,
 }: {
   label: string;
   children: React.ReactNode;
   footer: React.ReactNode;
+  /** Text length to fit on one line: long values shrink to the card's width. */
+  fitChars?: number;
 }) {
   return (
-    <Card className="flex flex-col p-4 md:p-5">
+    <Card className="@container flex min-w-0 flex-col p-4 md:p-5">
       <Eyebrow>{label}</Eyebrow>
-      <div className="mt-3 text-[22px] leading-none font-semibold tracking-tight tabular-nums md:text-[26px]">
+      <div
+        // A semibold capital is about 0.66em wide, so 150cqi / chars fills the card.
+        style={
+          fitChars
+            ? ({ '--chars': fitChars } as React.CSSProperties)
+            : undefined
+        }
+        className={clsx(
+          'mt-3 leading-none font-semibold tracking-tight tabular-nums',
+          fitChars
+            ? 'text-[min(22px,calc(150cqi/var(--chars)))] md:text-[min(26px,calc(150cqi/var(--chars)))]'
+            : 'text-[22px] md:text-[26px]',
+        )}
+      >
         {children}
       </div>
       <div className="mt-3 flex min-h-6 items-center gap-2 text-xs text-muted">
@@ -33,6 +50,7 @@ function Mover({ quote, label }: { quote: Quote; label: string }) {
   return (
     <Stat
       label={label}
+      fitChars={quote.symbol.length}
       footer={
         <>
           <ChangeBadge percent={quote.changePercent} size="sm" />
@@ -44,7 +62,8 @@ function Mover({ quote, label }: { quote: Quote; label: string }) {
     >
       <Link
         href={`/stocks/${quote.symbol}`}
-        className="rounded-sm transition-colors hover:text-accent"
+        title={quote.symbol}
+        className="block truncate rounded-sm transition-colors hover:text-accent"
       >
         {quote.symbol}
       </Link>
