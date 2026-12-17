@@ -7,7 +7,8 @@ const list = (value: string | undefined) =>
     .filter(Boolean);
 
 async function main() {
-  const port = Number(process.env.MARKET_FEED_PORT ?? 4001);
+  // PORT is what hosts such as Render assign; MARKET_FEED_PORT wins for local setups.
+  const port = Number(process.env.MARKET_FEED_PORT ?? process.env.PORT ?? 4001);
   const allowedOrigins = list(process.env.MARKET_FEED_ALLOWED_ORIGINS);
   const maxClients = Number(process.env.MARKET_FEED_MAX_CLIENTS) || undefined;
 

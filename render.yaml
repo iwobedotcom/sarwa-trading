@@ -1,0 +1,17 @@
+# Render blueprint for the mock market feed server (the Next.js app is hosted on Vercel).
+# New > Blueprint in the Render dashboard reads this file. See README "Deploying".
+services:
+  - type: web
+    name: sarwa-trading-feed
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Node 25+ no longer ships corepack, so fetch the pnpm version package.json pins.
+    buildCommand: npx --yes pnpm@12.29.0 install --frozen-lockfile
+    startCommand: node_modules/.bin/tsx server/index.ts
+    healthCheckPath: /health
+    envVars:
+      # The Vercel production URL, e.g. https://sarwa-trading.vercel.app. Set it in the
+      # dashboard after the first Vercel deploy; until then any origin may connect.
+      - key: MARKET_FEED_ALLOWED_ORIGINS
+        sync: false
