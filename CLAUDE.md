@@ -41,14 +41,18 @@ Keep routes thin: a `page.tsx` reads params, composes `app/ui` components and wr
 - Every route segment that can fail or 404 gets `error.tsx` / `not-found.tsx`, and every route that streams gets a `loading.tsx` or a Suspense skeleton.
 - Style with Tailwind only, using `clsx` for conditional classes and design tokens from `global.css`. Never hard-code hex colours in components.
 - Icons come from `@heroicons/react` (24/outline for nav, 20/solid or 16/solid inline).
-- Show prices and numbers in the mono font with `tabular-nums`. Format them through `app/lib/utils.ts`, never inline.
+- Show prices and numbers with `tabular-nums` so digits don't shift as they tick. Format them through `app/lib/utils.ts`, never inline. Geist Mono is only for small technical text such as axis labels.
 - Put types in `app/lib/definitions.ts` unless they are private to one module.
 - Comments explain _why_, not _what_. No tutorial-style comments.
 - Prettier formats everything (single quotes, trailing commas, Tailwind class sorting). A hook runs it after every edit.
 
 ## Design direction
 
-The app is a dark-first, Atex-style dashboard with a light-mode toggle. The look is restrained and professional: neutral greys, one accent colour, green and red only for price direction. Details we want: price flash on tick, sparklines in list rows, a LIVE badge with connection status, a chart crosshair and tooltip, and a ticker strip. Use only our own name and logo, never brands from the mockups. Accessibility is required: visible focus, labelled icon buttons, `aria-live` regions used sparingly, and nothing animated under `prefers-reduced-motion`.
+The app is a dark-first, Atex-style dashboard with a light-mode toggle. The look is restrained and professional: neutral greys, one accent colour, green and red only for price direction. Details we want: price flash on tick, sparklines in list rows, a LIVE badge with connection status, a chart crosshair and tooltip, and a ticker strip. Use only our own name and logo, never brands from the mockups.
+
+The look is modern and sleek. On desktop the app floats as a rounded panel on the canvas. Panels use `surface-card`: surface colour, top sheen, inner highlight and soft shadow. A faint accent `ambient-glow` sits behind content, and the top bar is glassy. Display numbers are large with tight tracking. Build from the existing primitives before writing new markup: `Card`/`CardHeader`/`Eyebrow` (`app/ui/card.tsx`), `ChangeBadge`, `SegmentedControl` (link-based, so state stays in the URL), `IconButton`, `LiveIndicator`, `Sparkline` and `StockAvatar`.
+
+Accessibility is required: visible focus, labelled icon buttons, `aria-live` regions used sparingly, and nothing animated under `prefers-reduced-motion`.
 
 ## Workflow
 

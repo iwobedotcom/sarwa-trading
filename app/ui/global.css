@@ -9,43 +9,62 @@
  * Light theme is the default; .dark overrides it.
  */
 :root {
-  --background: #f6f6f8;
+  --canvas: #e6e6ec;
+  --background: #f8f8fa;
   --surface: #ffffff;
-  --surface-raised: #f1f1f4;
-  --border: #e6e6eb;
-  --border-strong: #d4d4dc;
-  --foreground: #0f0f14;
-  --muted: #6b6b78;
-  --subtle: #9a9aa6;
-  --accent: #4f46e5;
+  --surface-raised: #f1f1f5;
+  --border: rgb(16 16 28 / 0.08);
+  --border-strong: rgb(16 16 28 / 0.14);
+  --foreground: #0e0e14;
+  --muted: #62626f;
+  --subtle: #9696a3;
+  --accent: #5145ee;
   --accent-foreground: #ffffff;
-  --positive: #0f9f5a;
-  --negative: #e0343f;
+  --positive: #0d9a57;
+  --negative: #df2f3c;
   --warning: #c27c0e;
-  --chart-grid: #ececf1;
-  --focus-ring: #4f46e5;
+  --chart-grid: rgb(16 16 28 / 0.06);
+  --focus-ring: #5145ee;
+
+  --sheen: rgb(255 255 255 / 0);
+  --glow: rgb(81 69 238 / 0.1);
+  --card-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 1), 0 1px 2px rgb(16 16 28 / 0.04),
+    0 10px 30px -14px rgb(16 16 28 / 0.12);
+  --frame-shadow:
+    0 1px 2px rgb(16 16 28 / 0.06), 0 40px 90px -30px rgb(16 16 28 / 0.3);
 }
 
 .dark {
-  --background: #0c0c0e;
-  --surface: #131316;
-  --surface-raised: #1a1a1e;
-  --border: #232328;
-  --border-strong: #2e2e35;
-  --foreground: #ededf0;
-  --muted: #8c8c96;
-  --subtle: #5f5f69;
-  --accent: #7c74ff;
+  --canvas: #040405;
+  --background: #0a0a0d;
+  --surface: #111115;
+  --surface-raised: #19191e;
+  --border: rgb(255 255 255 / 0.07);
+  --border-strong: rgb(255 255 255 / 0.12);
+  --foreground: #f0f0f3;
+  --muted: #8d8d98;
+  --subtle: #5c5c67;
+  --accent: #7d75ff;
   --accent-foreground: #ffffff;
-  --positive: #2fc178;
-  --negative: #f2545e;
+  --positive: #2fc77c;
+  --negative: #f4535d;
   --warning: #e5a83b;
-  --chart-grid: #1d1d22;
-  --focus-ring: #8f88ff;
+  --chart-grid: rgb(255 255 255 / 0.05);
+  --focus-ring: #918aff;
+
+  --sheen: rgb(255 255 255 / 0.025);
+  --glow: rgb(125 117 255 / 0.13);
+  --card-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 0 0 rgb(0 0 0 / 0.4),
+    0 16px 40px -20px rgb(0 0 0 / 0.7);
+  --frame-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.03), 0 50px 120px -30px rgb(0 0 0 / 0.9);
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -61,6 +80,9 @@
   --color-warning: var(--warning);
   --color-chart-grid: var(--chart-grid);
   --color-focus-ring: var(--focus-ring);
+
+  --shadow-card: var(--card-shadow);
+  --shadow-frame: var(--frame-shadow);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -86,6 +108,22 @@
       transform: translateX(100%);
     }
   }
+}
+
+/* Raised panel: surface colour, a faint top sheen, inner highlight and soft shadow. */
+@utility surface-card {
+  background-color: var(--surface);
+  background-image: linear-gradient(180deg, var(--sheen), transparent 55%);
+  box-shadow: var(--card-shadow);
+}
+
+/* Soft accent light that sits behind page content. */
+@utility ambient-glow {
+  background-image: radial-gradient(
+    ellipse 55% 100% at 50% 0%,
+    var(--glow),
+    transparent 70%
+  );
 }
 
 @layer base {

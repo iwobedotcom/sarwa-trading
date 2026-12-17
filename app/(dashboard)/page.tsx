@@ -12,7 +12,7 @@ export default function Page() {
         title="Market overview"
         description="Live prices across the market, updated in real time."
       />
-      <section className="rounded-2xl border border-border bg-surface p-6 text-sm text-muted">
+      <section className="rounded-2xl border border-border surface-card p-6 text-sm text-muted">
         The live stock list lands here in step 5.
       </section>
     </>

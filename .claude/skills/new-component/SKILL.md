@@ -25,7 +25,8 @@ Live prices: read them through the hooks in `app/lib/realtime/` (e.g. `usePrice(
 - [ ] kebab-case filename; component named in PascalCase; props typed inline or as a named `Props` type
 - [ ] imports use `@/`
 - [ ] styling uses Tailwind token classes only (no hex), and `clsx` for conditional classes
-- [ ] numbers go through `app/lib/utils.ts` formatters and use the mono font with `tabular-nums`
+- [ ] numbers go through `app/lib/utils.ts` formatters and use `tabular-nums`
+- [ ] reuse the primitives listed in CLAUDE.md (Card, ChangeBadge, SegmentedControl…) before writing new markup
 - [ ] interactive elements are real `<button>`/`<Link>` with accessible names and visible focus
 - [ ] motion respects `prefers-reduced-motion` (`motion-safe:` / `motion-reduce:`)
 - [ ] loading, empty and error states are handled

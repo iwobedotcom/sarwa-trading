@@ -30,13 +30,25 @@ export default function NavLinks() {
             href={link.href}
             aria-current={active ? 'page' : undefined}
             className={clsx(
-              'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+              'group relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
               active
-                ? 'bg-surface-raised text-foreground'
-                : 'text-muted hover:bg-surface-raised/60 hover:text-foreground',
+                ? 'surface-card text-foreground'
+                : 'text-muted hover:bg-surface-raised/70 hover:text-foreground',
             )}
           >
-            <LinkIcon className="size-5 shrink-0" aria-hidden />
+            {active ? (
+              <span
+                aria-hidden
+                className="absolute top-1/2 -left-4 hidden h-5 w-0.75 -translate-y-1/2 rounded-r-full bg-accent shadow-[0_0_12px_2px_var(--glow)] md:block"
+              />
+            ) : null}
+            <LinkIcon
+              className={clsx(
+                'size-4.5 shrink-0 transition-colors',
+                active ? 'text-accent' : 'text-subtle group-hover:text-muted',
+              )}
+              aria-hidden
+            />
             <span>{link.name}</span>
           </Link>
         );
