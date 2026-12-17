@@ -144,3 +144,23 @@ export function StarButtonSkeleton({
     <div className="size-8" />
   );
 }
+
+export function SignalsSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <Card className={clsx(shimmer, 'mt-4 p-5 md:p-6')}>
+      <Bone className="h-4 w-32" />
+      <Bone className="mt-2 h-3 w-64" />
+      <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="flex gap-3">
+            <Bone className="size-8 shrink-0 rounded-lg" />
+            <div className="grow">
+              <Bone className="h-3.5 w-40" />
+              <Bone className="mt-2 h-3 w-56" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}

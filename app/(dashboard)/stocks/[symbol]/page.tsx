@@ -6,11 +6,13 @@ import {
   ChartSkeleton,
   KeyStatsSkeleton,
   RelatedStocksSkeleton,
+  SignalsSkeleton,
 } from '@/app/ui/skeletons';
 import ChartSection from '@/app/ui/stock/chart-section';
 import KeyStats from '@/app/ui/stock/key-stats';
 import RelatedStocks from '@/app/ui/stock/related-stocks';
 import StockHeader from '@/app/ui/stock/stock-header';
+import StockSignals from '@/app/ui/signals/stock-signals';
 
 export function generateStaticParams() {
   return instruments.map((instrument) => ({ symbol: instrument.symbol }));
@@ -44,6 +46,9 @@ export default async function Page(props: PageProps<'/stocks/[symbol]'>) {
         <div className="min-w-0">
           <Suspense key={symbol} fallback={<ChartSkeleton />}>
             <ChartSection symbol={symbol} searchParams={props.searchParams} />
+          </Suspense>
+          <Suspense fallback={<SignalsSkeleton rows={2} />}>
+            <StockSignals symbol={symbol} />
           </Suspense>
         </div>
         <div className="grid content-start gap-4 md:grid-cols-2 xl:grid-cols-1">

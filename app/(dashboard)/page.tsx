@@ -4,9 +4,11 @@ import { MarketStats, Ticker } from '@/app/ui/markets/market-overview';
 import StockTable from '@/app/ui/markets/stock-table';
 import PageHeader from '@/app/ui/page-header';
 import Search from '@/app/ui/search';
+import MarketSignals from '@/app/ui/signals/market-signals';
 import {
   MarketStatsSkeleton,
   SearchSkeleton,
+  SignalsSkeleton,
   StockTableSkeleton,
   TickerSkeleton,
 } from '@/app/ui/skeletons';
@@ -31,6 +33,9 @@ export default function Page(props: PageProps<'/'>) {
       </Suspense>
       <Suspense fallback={<MarketStatsSkeleton />}>
         <MarketStats />
+      </Suspense>
+      <Suspense fallback={<SignalsSkeleton />}>
+        <MarketSignals />
       </Suspense>
       <Suspense fallback={<StockTableSkeleton />}>
         <StockTable searchParams={props.searchParams} />

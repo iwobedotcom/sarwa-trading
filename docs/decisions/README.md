@@ -16,3 +16,4 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0010](0010-server-snapshot-then-live.md)            | Render a server snapshot, then hand over to the live feed   |
 | [0011](0011-lightweight-charts-for-price-history.md) | Use TradingView Lightweight Charts for price history        |
 | [0012](0012-security-headers.md)                     | Static security headers, keeping Partial Prerendering       |
+| [0013](0013-market-signals.md)                       | Factual market signals derived from the price engine        |
