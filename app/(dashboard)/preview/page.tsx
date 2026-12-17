@@ -12,6 +12,7 @@ import SegmentedControl from '@/app/ui/segmented-control';
 import Sparkline from '@/app/ui/sparkline';
 import StockAvatar from '@/app/ui/stock-avatar';
 import { formatCurrency, formatSignedCurrency } from '@/app/lib/utils';
+import { LiveChangeBadge, LivePrice } from '@/app/ui/live-price';
 
 export const metadata: Metadata = { title: 'Design preview' };
 
@@ -132,13 +133,13 @@ export default function Page() {
           </div>
           <div className="px-5 pt-4 md:px-6">
             <p className="text-[44px] leading-none font-semibold tracking-[-0.03em] tabular-nums md:text-[52px]">
-              {formatCurrency(231.42)}
+              <LivePrice symbol="AAPL" />
             </p>
             <div className="mt-3 flex items-center gap-2.5 text-sm">
               <span className="font-medium text-positive tabular-nums">
                 {formatSignedCurrency(4.23)}
               </span>
-              <ChangeBadge percent={1.86} />
+              <LiveChangeBadge symbol="AAPL" />
               <span className="text-muted">today</span>
             </div>
           </div>
@@ -184,10 +185,10 @@ export default function Page() {
                 />
                 <div className="w-24 shrink-0 text-right">
                   <p className="text-sm font-medium tabular-nums">
-                    {formatCurrency(stock.price)}
+                    <LivePrice symbol={stock.symbol} />
                   </p>
                   <div className="mt-0.5 flex justify-end">
-                    <ChangeBadge percent={stock.change} size="sm" />
+                    <LiveChangeBadge symbol={stock.symbol} size="sm" />
                   </div>
                 </div>
               </li>
