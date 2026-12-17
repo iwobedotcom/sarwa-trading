@@ -19,3 +19,4 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0013](0013-market-signals.md)                       | Factual market signals derived from the price engine        |
 | [0014](0014-multiple-markets.md)                     | Six markets, each in its own currency                       |
 | [0015](0015-recently-viewed-and-activity.md)         | Recently viewed and your activity, kept in the browser      |
+| [0016](0016-english-and-arabic.md)                   | English and Arabic, with a right-to-left layout             |

@@ -13,9 +13,11 @@ The Next.js installed here is newer than most training data. Before using any Ne
 ## Project structure (modelled on vercel/next-learn `dashboard/final-example`)
 
 ```
+proxy.ts                     adds the language to bare URLs, upper-cases tickers
 app/
-  layout.tsx                 root: fonts, theme provider, metadata template
-  (dashboard)/               route group with the sidebar shell
+  [lang]/                    en | ar; every route lives under it
+    layout.tsx               root: <html lang dir>, fonts, i18n + theme providers
+    (dashboard)/             route group with the sidebar shell
   lib/
     definitions.ts           all shared types
     data.ts                  server data access (try/catch, throw friendly errors)
@@ -23,6 +25,7 @@ app/
     utils.ts                 pure helpers (formatters)
     market/                  deterministic price engine + symbol catalogue
     realtime/                PriceFeed interface, feeds, client store, hooks
+    i18n/                    dictionaries (en, ar), locale routing, plurals
   ui/
     <feature>/               components grouped by feature (markets/, stock/, watchlist/)
     skeletons.tsx  fonts.ts  global.css  button.tsx ...
@@ -45,6 +48,14 @@ Keep routes thin: a `page.tsx` reads params, composes `app/ui` components and wr
 - Put types in `app/lib/definitions.ts` unless they are private to one module.
 - Comments explain _why_, not _what_. No tutorial-style comments.
 - Prettier formats everything (single quotes, trailing commas, Tailwind class sorting). A hook runs it after every edit.
+
+## Languages (English and Arabic, right to left)
+
+- Never write UI text in a component. Add it to `app/lib/i18n/dictionaries/en.ts` and `ar.ts` (a test fails if a key is missing). Read it with `await getI18n()` in Server Components and `useI18n()` in Client Components. Use `fill` for placeholders and `plural` for counts (Arabic has six forms).
+- Import `Link` from `@/app/ui/link`, never `next/link`: it adds the language to the href. Write hrefs without it (`/stocks/AAPL`).
+- Use logical classes so layouts mirror in Arabic: `ms-/me-`, `ps-/pe-`, `start-/end-`, `text-start/end`, `border-s/e`, `rounded-s/e`. Never `ml-`, `pr-`, `left-`, `text-right` and the like. Flip directional arrows with `rtl:rotate-180`.
+- Tickers, prices and numbers stay Latin with Western digits. Wrap a displayed ticker in `<bdi>` (and use `isolate()` inside translated sentences), or `2222.SR` reorders in Arabic. Signed values (`-0.5%`) sit in a `dir="ltr"` element, as `ChangeBadge` does. Charts and the ticker tape stay left to right.
+- Server Actions can't read the locale: return error codes and let the component translate them.
 
 ## Design direction
 

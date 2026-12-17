@@ -12,7 +12,7 @@ Read `CLAUDE.md` first: its conventions and design direction apply.
 - Feature component: `app/ui/<feature>/<name>.tsx` (features: `markets`, `stock`, `watchlist`, `shell`).
 - Shared primitive (button, badge, card): `app/ui/<name>.tsx`.
 - Loading state: add a matching skeleton to `app/ui/skeletons.tsx`. Don't create a new skeleton file.
-- Route: `app/(dashboard)/<segment>/page.tsx`, plus `loading.tsx`, `error.tsx` and `not-found.tsx` where they apply.
+- Route: `app/[lang]/(dashboard)/<segment>/page.tsx`, plus `loading.tsx`, `error.tsx` and `not-found.tsx` where they apply.
 
 ## Decide server or client
 
@@ -27,7 +27,10 @@ Live prices: use `LivePrice` / `LiveChangeBadge` (`app/ui/live-price.tsx`) or th
 - [ ] styling uses Tailwind token classes only (no hex), and `clsx` for conditional classes
 - [ ] numbers go through `app/lib/utils.ts` formatters and use `tabular-nums`
 - [ ] reuse the primitives listed in CLAUDE.md (Card, ChangeBadge, SegmentedControl…) before writing new markup
-- [ ] interactive elements are real `<button>`/`<Link>` with accessible names and visible focus
+- [ ] interactive elements are real `<button>`/`<Link>` (from `@/app/ui/link`) with accessible names and visible focus
+- [ ] no UI text in the component: strings come from both dictionaries (`getI18n` / `useI18n`)
+- [ ] logical spacing and position classes only (`ms-`, `pe-`, `start-`, `text-end`…), checked in Arabic at `/ar`
+- [ ] tickers wrapped in `<bdi>`; signed numbers in a `dir="ltr"` element
 - [ ] motion respects `prefers-reduced-motion` (`motion-safe:` / `motion-reduce:`)
 - [ ] loading, empty and error states are handled
 - [ ] a page exports `metadata` (or `generateMetadata`)
