@@ -44,3 +44,6 @@ export type Range = (typeof RANGES)[number];
 
 export type ConnectionStatus =
   'connecting' | 'live' | 'reconnecting' | 'offline';
+
+export const CHART_TYPES = ['line', 'candle'] as const;
+export type ChartType = (typeof CHART_TYPES)[number];

@@ -1,3 +1,10 @@
+import {
+  CHART_TYPES,
+  RANGES,
+  type ChartType,
+  type Range,
+} from '@/app/lib/definitions';
+
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
 function currencyFormatter(currency: string, compact: boolean) {
@@ -48,3 +55,34 @@ export type Direction = 'up' | 'down' | 'flat';
 
 export const directionOf = (change: number): Direction =>
   change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+
+const pick = <T extends string>(
+  allowed: readonly T[],
+  value: string | string[] | undefined,
+  fallback: T,
+): T => {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (
+    allowed.find(
+      (option) =>
+        option === raw?.toUpperCase() || option === raw?.toLowerCase(),
+    ) ?? fallback
+  );
+};
+
+/** Reads `?range=` safely; anything unexpected falls back to 1D. */
+export const parseRange = (value: string | string[] | undefined): Range =>
+  pick(RANGES, value, '1D');
+
+/** Reads `?chart=` safely; anything unexpected falls back to line. */
+export const parseChartType = (
+  value: string | string[] | undefined,
+): ChartType => pick(CHART_TYPES, value, 'line');
+
+export const RANGE_LABELS: Record<Range, string> = {
+  '1D': 'Past 24 hours',
+  '1W': 'Past week',
+  '1M': 'Past month',
+  '1Y': 'Past year',
+  ALL: 'Past 5 years',
+};

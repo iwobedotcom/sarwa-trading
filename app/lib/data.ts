@@ -1,8 +1,8 @@
 import { io } from 'next/cache';
 import { cache } from 'react';
-import type { Instrument, Quote } from '@/app/lib/definitions';
-import { getSparkline, quoteAt } from '@/app/lib/market/engine';
-import { instruments } from '@/app/lib/market/instruments';
+import type { Candle, Instrument, Quote, Range } from '@/app/lib/definitions';
+import { getCandles, getSparkline, quoteAt } from '@/app/lib/market/engine';
+import { getInstrument, instruments } from '@/app/lib/market/instruments';
 
 export type MarketRow = {
   instrument: Instrument;
@@ -30,3 +30,84 @@ export const fetchMarketSnapshot = cache(async (): Promise<MarketRow[]> => {
     throw new Error('Failed to load market data.');
   }
 });
+
+export type KeyStats = {
+  open: number;
+  high: number;
+  low: number;
+  volume: number;
+  yearHigh: number;
+  yearLow: number;
+};
+
+export type StockDetail = {
+  instrument: Instrument;
+  quote: Quote;
+  candles: Candle[];
+};
+
+/** Quote plus chart candles for one stock and range, per request. */
+export async function fetchStockChart(
+  symbol: string,
+  range: Range,
+): Promise<StockDetail | undefined> {
+  await io();
+  const instrument = getInstrument(symbol);
+  if (!instrument) return undefined;
+  try {
+    const now = Date.now();
+    return {
+      instrument,
+      quote: quoteAt(instrument, now),
+      candles: getCandles(instrument, range, now),
+    };
+  } catch (error) {
+    console.error('Market data error:', error);
+    throw new Error(`Failed to load the chart for ${symbol}.`);
+  }
+}
+
+/** Last-24h open/high/low/volume and the 52-week range. */
+export const fetchKeyStats = cache(
+  async (symbol: string): Promise<KeyStats | undefined> => {
+    await io();
+    const instrument = getInstrument(symbol);
+    if (!instrument) return undefined;
+    try {
+      const now = Date.now();
+      const day = getCandles(instrument, '1D', now);
+      const year = getCandles(instrument, '1Y', now);
+      return {
+        open: day[0]!.open,
+        high: Math.max(...day.map((c) => c.high)),
+        low: Math.min(...day.map((c) => c.low)),
+        volume: day.reduce((sum, c) => sum + c.volume, 0),
+        yearHigh: Math.max(...year.map((c) => c.high)),
+        yearLow: Math.min(...year.map((c) => c.low)),
+      };
+    } catch (error) {
+      console.error('Market data error:', error);
+      throw new Error(`Failed to load key stats for ${symbol}.`);
+    }
+  },
+);
+
+/** Other stocks in the same sector, topped up with the biggest movers. */
+export async function fetchRelatedStocks(
+  symbol: string,
+  limit = 5,
+): Promise<MarketRow[]> {
+  const rows = await fetchMarketSnapshot();
+  const self = rows.find((row) => row.instrument.symbol === symbol);
+  const others = rows.filter((row) => row.instrument.symbol !== symbol);
+  const sameSector = others.filter(
+    (row) => row.instrument.sector === self?.instrument.sector,
+  );
+  const movers = others
+    .filter((row) => !sameSector.includes(row))
+    .sort(
+      (a, b) =>
+        Math.abs(b.quote.changePercent) - Math.abs(a.quote.changePercent),
+    );
+  return [...sameSector, ...movers].slice(0, limit);
+}
