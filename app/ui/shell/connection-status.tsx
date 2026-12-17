@@ -1,6 +1,6 @@
 'use client';
 
-import { useConnectionStatus, useFeedKind } from '@/app/lib/realtime/hooks';
+import { useFeedHealth, useFeedKind } from '@/app/lib/realtime/hooks';
 import LiveIndicator from '@/app/ui/live-indicator';
 
 const descriptions = {
@@ -10,7 +10,7 @@ const descriptions = {
 };
 
 export default function ConnectionStatus() {
-  const status = useConnectionStatus();
+  const { status, stale } = useFeedHealth();
   const kind = useFeedKind();
 
   return (
@@ -20,7 +20,7 @@ export default function ConnectionStatus() {
       className="flex items-center"
     >
       <span className="sr-only">Price feed status:</span>
-      <LiveIndicator status={status} />
+      <LiveIndicator status={status} stale={stale} />
     </div>
   );
 }

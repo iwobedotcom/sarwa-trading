@@ -43,7 +43,7 @@ export default function TickerStrip({ initial }: { initial: Quote[] }) {
       aria-label="Live prices ticker"
       className="group overflow-hidden rounded-2xl border border-border surface-card mask-x-from-94% mask-x-to-100% motion-reduce:overflow-x-auto"
     >
-      <div className="flex w-max group-hover:[animation-play-state:paused] motion-safe:animate-marquee">
+      <div className="flex w-max transition-opacity group-hover:[animation-play-state:paused] motion-safe:animate-marquee stale:opacity-45">
         <ul className="flex divide-x divide-border">
           <TickerItems quotes={quotes} />
         </ul>

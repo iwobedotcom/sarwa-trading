@@ -63,7 +63,7 @@ export default function MarketBreadth({ initial }: { initial: Quote[] }) {
   const advancingShare = (advancers / quotes.length) * 100;
 
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+    <div className="mt-4 grid grid-cols-2 gap-3 transition-opacity md:gap-4 xl:grid-cols-4 stale:opacity-60">
       <Stat
         label="Market breadth"
         footer={

@@ -51,6 +51,16 @@ export const formatCompactNumber = (value: number) =>
     maximumFractionDigits: 2,
   }).format(value);
 
+const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+/** Wall-clock time in the viewer's time zone, e.g. 14:02:31. */
+export const formatTime = (timestamp: number) =>
+  timeFormatter.format(timestamp);
+
 export type Direction = 'up' | 'down' | 'flat';
 
 export const directionOf = (change: number): Direction =>

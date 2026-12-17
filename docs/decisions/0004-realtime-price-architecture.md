@@ -19,6 +19,7 @@ Prices must update live over a socket, and the brief allows a mocked backend as 
 
 - **Client price store** (`price-store.ts`): built on `useSyncExternalStore`. Each component subscribes to just the symbols it shows, so a tick re-renders only the rows that changed. Subscriptions are reference-counted and released after a short grace period, so moving between pages that share symbols doesn't churn the socket.
 - **Resilience:** the WebSocket feed reconnects with exponential backoff and jitter, re-subscribes after every reconnect, and waits for the browser's `online` event while offline. The connection state (connecting, live, reconnecting, offline) is shown in the top bar.
+- **Stale prices:** a watchdog in the price store marks prices stale when the connection has been down for more than 1.5 s, or when the socket claims to be live but nothing has arrived for 5 s (a silent stall). Short blips are ignored to avoid flicker, and silence in a hidden tab is not counted, because browsers throttle timers there. While prices are stale, every live value dims through a `stale:` CSS variant keyed on one attribute on `<html>`, so nothing re-renders. A banner says why and shows the time of the last price, and the badge reads "Delayed" during a stall. A trading screen must never show old prices as if they were live.
 
 ## Alternatives considered
 

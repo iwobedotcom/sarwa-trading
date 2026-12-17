@@ -1,3 +1,4 @@
+import FeedHealthBanner from '@/app/ui/shell/feed-health-banner';
 import SideNav from '@/app/ui/shell/side-nav';
 import TopBar from '@/app/ui/shell/top-bar';
 
@@ -21,6 +22,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
             className="pointer-events-none absolute inset-x-0 top-0 h-[480px] ambient-glow"
           />
           <TopBar />
+          <FeedHealthBanner />
           <main
             id="main"
             tabIndex={-1}

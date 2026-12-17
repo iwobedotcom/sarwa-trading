@@ -365,7 +365,7 @@ export default function StockChart({
         ref={containerRef}
         role="img"
         aria-label={`${symbol} ${chartType} chart, ${RANGE_LABELS[range].toLowerCase()}: from ${formatCurrency(periodStart)} to ${formatCurrency(candles.at(-1)?.close ?? periodStart)}.`}
-        className="mt-4 h-[340px] w-full md:h-[420px]"
+        className="mt-4 h-[340px] w-full transition-opacity md:h-[420px] stale:opacity-60"
       />
     </>
   );

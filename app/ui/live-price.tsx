@@ -29,7 +29,7 @@ export function LivePrice({
       // A new key on each move restarts the flash animation.
       key={direction === 'flat' ? 'flat' : quote.timestamp}
       className={clsx(
-        '-mx-1 rounded-md px-1 tabular-nums',
+        '-mx-1 rounded-md px-1 tabular-nums transition-opacity stale:opacity-45',
         {
           'motion-safe:animate-flash-up': direction === 'up',
           'motion-safe:animate-flash-down': direction === 'down',
@@ -54,5 +54,9 @@ export function LiveChangeBadge({
 }) {
   const entry = useQuote(symbol, initial);
   if (!entry) return null;
-  return <ChangeBadge percent={entry.quote.changePercent} size={size} />;
+  return (
+    <span className="inline-flex transition-opacity stale:opacity-45">
+      <ChangeBadge percent={entry.quote.changePercent} size={size} />
+    </span>
+  );
 }
