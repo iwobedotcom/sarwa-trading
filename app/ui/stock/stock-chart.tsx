@@ -371,20 +371,25 @@ export default function StockChart({
         <div className="flex flex-wrap items-center gap-2">{controls}</div>
       </div>
 
-      <div
-        ref={containerRef}
-        role="img"
+      {/* A figure, not role="img": the chart library adds a link (its attribution)
+          inside, and an image can't contain interactive content. */}
+      <figure
         aria-label={fill(t.stock.chartLabel, {
           symbol,
           range: t.ranges[range],
           from: formatPrice(symbol, periodStart),
           to: formatPrice(symbol, candles.at(-1)?.close ?? periodStart),
         })}
-        // The chart keeps time running left to right and its price scale on the
-        // right in every language, as trading platforms in Arabic do.
-        dir="ltr"
-        className="mt-4 h-[340px] w-full transition-opacity md:h-[420px] stale:opacity-60"
-      />
+        className="mt-4"
+      >
+        <div
+          ref={containerRef}
+          // The chart keeps time running left to right and its price scale on the
+          // right in every language, as trading platforms in Arabic do.
+          dir="ltr"
+          className="h-[340px] w-full transition-opacity md:h-[420px] stale:opacity-60"
+        />
+      </figure>
     </>
   );
 }
