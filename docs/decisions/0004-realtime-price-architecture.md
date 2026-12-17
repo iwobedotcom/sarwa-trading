@@ -13,7 +13,7 @@ Prices must update live over a socket, and the brief allows a mocked backend as 
 - **Mock market server:** `server/` contains a small Node WebSocket server. Clients send `subscribe`/`unsubscribe` messages for symbols and receive tick messages, much like a real market-data API. `pnpm dev` starts it alongside Next.
 - **`PriceFeed` interface:** the client depends only on this interface, which has two implementations:
   - `createWebSocketFeed`, used when a socket URL is configured, and by default in development;
-  - `createSimulatedFeed`, which runs the same engine in the browser. It is used when `NEXT_PUBLIC_MARKET_FEED_URL=simulated`, or by default in production builds (for example on a Vercel preview). `app/lib/realtime/feed-config.ts` makes the choice.
+  - `createSimulatedFeed`, which runs the same engine in the browser. It is used when `NEXT_PUBLIC_MARKET_FEED_URL=simulated`, for hosts that can't run a socket server (for example a Vercel preview). With the variable unset, development and production builds alike connect to the feed server on the page's host at port 4001, which `pnpm dev` and `pnpm start` both run, so the socket is what you see locally. `app/lib/realtime/feed-config.ts` makes the choice.
 
   A real provider can be added as a third implementation without touching the UI.
 

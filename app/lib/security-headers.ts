@@ -12,8 +12,10 @@ function connectSources({ isDev, feedUrl }: Options) {
   const configured = feedUrl?.trim();
   if (configured && configured !== 'simulated') {
     sources.push(new URL(configured).origin.replace(/^http/, 'ws'));
-  } else if (isDev) {
-    // In development the feed runs on the page's host at another port (also over the LAN).
+  } else if (!configured || isDev) {
+    // The local feed server runs on the page's host at another port, and that host isn't
+    // known at build time (localhost, or an address on the LAN). Deployments that set
+    // a feed URL get the narrower policy above. Dev also needs it for hot reloading.
     sources.push('ws:', 'wss:');
   }
   return sources;

@@ -9,7 +9,7 @@ const directive = (csp: string, name: string) =>
 
 describe('content security policy', () => {
   it('locks down production, allowing only our own origin', () => {
-    const csp = contentSecurityPolicy({ isDev: false });
+    const csp = contentSecurityPolicy({ isDev: false, feedUrl: 'simulated' });
     expect(directive(csp, 'script-src')).toBe(
       "script-src 'self' 'unsafe-inline'",
     );
@@ -31,6 +31,11 @@ describe('content security policy', () => {
   it('needs no extra sources for the in-browser simulation', () => {
     const csp = contentSecurityPolicy({ isDev: false, feedUrl: 'simulated' });
     expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");
+  });
+
+  it('allows the local feed server on whatever host serves the page', () => {
+    const csp = contentSecurityPolicy({ isDev: false });
+    expect(directive(csp, 'connect-src')).toBe("connect-src 'self' ws: wss:");
   });
 
   it('relaxes only what the dev server needs', () => {
