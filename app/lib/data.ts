@@ -1,15 +1,25 @@
-import { io } from 'next/cache';
+import { cacheLife, io } from 'next/cache';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import type {
   Candle,
   Instrument,
   MarketFacts,
+  MarketId,
   Quote,
   Range,
 } from '@/app/lib/definitions';
-import { getCandles, getSparkline, quoteAt } from '@/app/lib/market/engine';
-import { getInstrument, instruments } from '@/app/lib/market/instruments';
+import {
+  DAY,
+  getCandles,
+  getSparkline,
+  quoteAt,
+} from '@/app/lib/market/engine';
+import {
+  getInstrument,
+  instruments,
+  instrumentsIn,
+} from '@/app/lib/market/instruments';
 import { computeFacts } from '@/app/lib/market/signals';
 import { parseWatchlist, WATCHLIST_COOKIE } from '@/app/lib/watchlist';
 
@@ -101,14 +111,24 @@ export const fetchKeyStats = cache(
   },
 );
 
-/** Other stocks in the same sector, topped up with the biggest movers. */
+/** Snapshot rows for one market, in catalogue order. */
+export async function fetchMarketRows(market: MarketId): Promise<MarketRow[]> {
+  const rows = await fetchMarketSnapshot();
+  return rows.filter((row) => row.instrument.market === market);
+}
+
+/** Other listings in the same market and sector, topped up with that market's movers. */
 export async function fetchRelatedStocks(
   symbol: string,
   limit = 5,
 ): Promise<MarketRow[]> {
   const rows = await fetchMarketSnapshot();
   const self = rows.find((row) => row.instrument.symbol === symbol);
-  const others = rows.filter((row) => row.instrument.symbol !== symbol);
+  const others = rows.filter(
+    (row) =>
+      row.instrument.symbol !== symbol &&
+      row.instrument.market === self?.instrument.market,
+  );
   const sameSector = others.filter(
     (row) => row.instrument.sector === self?.instrument.sector,
   );
@@ -140,34 +160,46 @@ export async function fetchWatchlistRows(): Promise<MarketRow[]> {
 /** What the client needs to derive live signals for one stock. */
 export type SignalInput = { name: string; facts: MarketFacts; quote: Quote };
 
-const fetchAllFacts = cache(async (): Promise<Map<string, MarketFacts>> => {
+/**
+ * Facts come from completed days only, so they change once a day: cached per market and
+ * day rather than recomputed (a year of candles per listing) on every request.
+ */
+async function factsForDay(
+  market: MarketId,
+  dayStart: number,
+): Promise<MarketFacts[]> {
+  'use cache';
+  cacheLife('days');
+  return instrumentsIn(market).map((instrument) =>
+    computeFacts(instrument, dayStart),
+  );
+}
+
+/** Signal inputs for a whole market, or for one listing. */
+export async function fetchSignalInputs(
+  scope: { market: MarketId } | { symbol: string },
+): Promise<SignalInput[]> {
+  const market =
+    'market' in scope ? scope.market : getInstrument(scope.symbol)?.market;
+  if (!market) return [];
   await io();
   try {
-    const now = Date.now();
-    return new Map(
-      instruments.map((instrument) => [
-        instrument.symbol,
-        computeFacts(instrument, now),
-      ]),
-    );
+    const dayStart = Math.floor(Date.now() / DAY) * DAY;
+    const [facts, rows] = await Promise.all([
+      factsForDay(market, dayStart),
+      fetchMarketRows(market),
+    ]);
+    const bySymbol = new Map(facts.map((f) => [f.symbol, f]));
+    return rows
+      .filter(
+        (row) => 'market' in scope || row.instrument.symbol === scope.symbol,
+      )
+      .flatMap(({ instrument, quote }) => {
+        const f = bySymbol.get(instrument.symbol);
+        return f ? [{ name: instrument.name, facts: f, quote }] : [];
+      });
   } catch (error) {
     console.error('Signals error:', error);
     throw new Error('Failed to load market signals.');
   }
-});
-
-/** Signal inputs for the whole market, or for one stock when `symbol` is given. */
-export async function fetchSignalInputs(
-  symbol?: string,
-): Promise<SignalInput[]> {
-  const [facts, rows] = await Promise.all([
-    fetchAllFacts(),
-    fetchMarketSnapshot(),
-  ]);
-  return rows
-    .filter((row) => !symbol || row.instrument.symbol === symbol)
-    .flatMap(({ instrument, quote }) => {
-      const f = facts.get(instrument.symbol);
-      return f ? [{ name: instrument.name, facts: f, quote }] : [];
-    });
 }
