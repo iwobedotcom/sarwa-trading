@@ -15,14 +15,17 @@ pnpm dev
 
 ## Scripts
 
-| Script           | What it does                              |
-| ---------------- | ----------------------------------------- |
-| `pnpm dev`       | Start the dev server (Turbopack)          |
-| `pnpm build`     | Production build                          |
-| `pnpm lint`      | ESLint                                    |
-| `pnpm typecheck` | Generate route types and run `tsc`        |
-| `pnpm format`    | Format everything with Prettier           |
-| `pnpm check`     | Lint, typecheck and format check together |
+| Script           | What it does                                                          |
+| ---------------- | --------------------------------------------------------------------- |
+| `pnpm dev`       | Start Next.js and the mock market feed (ws://localhost:4001) together |
+| `pnpm dev:web`   | Start only Next.js                                                    |
+| `pnpm feed`      | Start only the mock market feed                                       |
+| `pnpm build`     | Production build                                                      |
+| `pnpm lint`      | ESLint                                                                |
+| `pnpm typecheck` | Generate route types and run `tsc`                                    |
+| `pnpm format`    | Format everything with Prettier                                       |
+| `pnpm test`      | Unit and integration tests (Vitest)                                   |
+| `pnpm check`     | Lint, typecheck, format check and tests together                      |
 
 ## Docs
 
