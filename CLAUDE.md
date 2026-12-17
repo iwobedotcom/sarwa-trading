@@ -8,7 +8,7 @@ A mini trading web app built as a take-home. It has a live stock list (prices ov
 
 Next.js 16 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`, React Compiler), React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Tailwind CSS v4, pnpm.
 
-The Next.js installed here is newer than most training data. Before using any Next API you are unsure of, read the bundled docs in `node_modules/next/dist/docs/`. In particular: `params` and `searchParams` are Promises, and `proxy.ts` replaces `middleware.ts`. With Cache Components, anything that reads request-time data (`cookies()`, `searchParams`, or `Date.now()` without `'use cache'`) must sit inside a `<Suspense>` boundary.
+The Next.js installed here is newer than most training data. Before using any Next API you are unsure of, read the bundled docs in `node_modules/next/dist/docs/`. In particular: `params` and `searchParams` are Promises, and `proxy.ts` replaces `middleware.ts`. With Cache Components, anything that reads request-time data (`cookies()`, `searchParams`, or `Date.now()` without `'use cache'`) must sit inside a `<Suspense>` boundary. Partial prefetching prerenders with cookies available, so call `await io()` (from `next/cache`) before reading the clock in data functions, as `fetchMarketSnapshot` does.
 
 ## Project structure (modelled on vercel/next-learn `dashboard/final-example`)
 
@@ -24,13 +24,15 @@ app/
     actions.ts               'use server' actions, inputs validated with zod
     utils.ts                 pure helpers (formatters)
     market/                  deterministic price engine + symbol catalogue
-    realtime/                PriceFeed interface, feeds, client store, hooks
+    realtime/                PriceFeed interface, socket/simulated/fallback feeds, store, hooks
     i18n/                    dictionaries (en, ar), locale routing, plurals
   ui/
     <feature>/               components grouped by feature (markets/, stock/, watchlist/)
     skeletons.tsx  fonts.ts  global.css  button.tsx ...
-server/                      mock WebSocket market server
+server/                      mock WebSocket market server (deployed with render.yaml)
+e2e/                         Playwright end-to-end + axe tests against the production build
 docs/decisions/              decision records (feed the README)
+docs/ai-workflow.md          how humans and agents work here, and lessons learned
 ```
 
 Keep routes thin: a `page.tsx` reads params, composes `app/ui` components and wraps slow parts in `<Suspense>` with a skeleton from `app/ui/skeletons.tsx`.
@@ -69,5 +71,5 @@ Accessibility is required: visible focus, labelled icon buttons, `aria-live` reg
 
 1. Plan before coding anything non-trivial, and work in small commits, one concern each.
 2. When you make a decision worth explaining, record it with the `log-decision` skill.
-3. Before calling work done, run the `verify` skill (lint, typecheck, format, tests, build) and fix what it reports.
+3. Before calling work done, run the `verify` skill (lint, typecheck, format, tests, build, and `pnpm test:e2e` when pages, navigation, cookies or styling change) and fix what it reports. Fix flaky browser tests from their traces, never with sleeps.
 4. Never commit secrets or `.env` files. Prefer the existing dependencies; any new one must be justified in a decision record.
