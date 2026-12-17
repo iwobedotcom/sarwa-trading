@@ -1,12 +1,8 @@
+'use client';
+
 import clsx from 'clsx';
 import type { ConnectionStatus } from '@/app/lib/definitions';
-
-const labels: Record<ConnectionStatus, string> = {
-  live: 'Live',
-  connecting: 'Connecting',
-  reconnecting: 'Reconnecting',
-  offline: 'Offline',
-};
+import { useI18n } from '@/app/ui/i18n-provider';
 
 export default function LiveIndicator({
   status = 'live',
@@ -17,6 +13,7 @@ export default function LiveIndicator({
   stale?: boolean;
 }) {
   const delayed = stale && status === 'live';
+  const { t } = useI18n();
   return (
     <span
       className={clsx(
@@ -36,7 +33,7 @@ export default function LiveIndicator({
         ) : null}
         <span className="relative inline-flex size-1.5 rounded-full bg-current" />
       </span>
-      {delayed ? 'Delayed' : labels[status]}
+      {delayed ? t.status.delayed : t.status[status]}
     </span>
   );
 }

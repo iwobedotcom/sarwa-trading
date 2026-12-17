@@ -10,11 +10,13 @@ import {
   ChevronDoubleUpIcon,
 } from '@heroicons/react/20/solid';
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import type { SignalInput } from '@/app/lib/data';
 import type { Signal } from '@/app/lib/definitions';
+import { describeSignal } from '@/app/lib/i18n/signals';
 import { deriveSignals } from '@/app/lib/market/signals';
 import { useQuotes } from '@/app/lib/realtime/hooks';
+import { useI18n } from '@/app/ui/i18n-provider';
 
 function iconFor(signal: Signal) {
   switch (signal.kind) {
@@ -53,6 +55,7 @@ export default function LiveSignals({
   columns?: 1 | 3;
 }) {
   const quotes = useQuotes(inputs.map((input) => input.quote));
+  const { locale, t } = useI18n();
   const names = new Map(
     inputs.map((input) => [input.facts.symbol, input.name]),
   );
@@ -78,6 +81,7 @@ export default function LiveSignals({
     >
       {signals.map((signal) => {
         const Icon = iconFor(signal);
+        const { title, detail } = describeSignal(signal, locale, t.signals);
         return (
           <li
             key={signal.id}
@@ -103,14 +107,14 @@ export default function LiveSignals({
                     className="font-semibold after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus-ring"
                     title={names.get(signal.symbol)}
                   >
-                    {signal.symbol}
+                    <bdi>{signal.symbol}</bdi>
                   </Link>
                 ) : null}
                 {showSymbol ? <span className="text-subtle"> · </span> : null}
-                {signal.title}
+                {title}
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                {signal.detail}
+                {detail}
               </p>
             </div>
           </li>

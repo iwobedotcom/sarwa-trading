@@ -1,4 +1,5 @@
 import { fetchSignalInputs } from '@/app/lib/data';
+import { getI18n } from '@/app/lib/i18n/server';
 import { Card, CardHeader } from '@/app/ui/card';
 import {
   parseOverviewParams,
@@ -13,12 +14,15 @@ export default async function MarketSignals({
   searchParams: Promise<SearchParams>;
 }) {
   const { market } = parseOverviewParams(await searchParams);
-  const inputs = await fetchSignalInputs({ market });
+  const [inputs, { t }] = await Promise.all([
+    fetchSignalInputs({ market }),
+    getI18n(),
+  ]);
   return (
     <Card className="mt-4">
       <CardHeader
-        title="Market signals"
-        description="Breakouts, big moves and streaks in this market, as they happen"
+        title={t.signals.marketTitle}
+        description={t.signals.marketDescription}
       />
       <div className="mt-2">
         <LiveSignals
@@ -26,7 +30,7 @@ export default async function MarketSignals({
           limit={6}
           columns={3}
           showSymbol
-          empty="A quiet market: nothing unusual right now."
+          empty={t.signals.marketEmpty}
         />
       </div>
       <SignalsDisclaimer />

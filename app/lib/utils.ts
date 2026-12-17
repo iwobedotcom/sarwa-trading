@@ -5,9 +5,11 @@ import {
   RANGES,
   type ChartType,
   type Currency,
+  type Locale,
   type MarketId,
   type Range,
 } from '@/app/lib/definitions';
+import { intlLocale } from '@/app/lib/i18n/translate';
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
@@ -78,22 +80,39 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
 export const formatTime = (timestamp: number) =>
   timeFormatter.format(timestamp);
 
-const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-});
+const dateFormatter = (locale: Locale) =>
+  new Intl.DateTimeFormat(intlLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+  });
 
-/** "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", then "12 Dec". */
-export function formatRelativeTime(at: number, now: number) {
+const relativeFormatter = (locale: Locale) =>
+  new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' });
+
+/**
+ * "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", then "12 Dec". English
+ * uses these compact forms; other languages get Intl's wording, with correct plurals.
+ */
+export function formatRelativeTime(
+  at: number,
+  now: number,
+  locale: Locale = 'en',
+) {
   const minutes = Math.floor((now - at) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
   const days = Math.floor(hours / 24);
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days} days ago`;
-  return dateFormatter.format(at);
+  if (days >= 7) return dateFormatter(locale).format(at);
+  if (locale === 'en') {
+    if (minutes < 1) return 'just now';
+    if (minutes < 60) return `${minutes} min ago`;
+    if (hours < 24) return `${hours} h ago`;
+    return days === 1 ? 'yesterday' : `${days} days ago`;
+  }
+  const rtf = relativeFormatter(locale);
+  if (minutes < 1) return rtf.format(0, 'second');
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  if (hours < 24) return rtf.format(-hours, 'hour');
+  return rtf.format(-days, 'day');
 }
 
 export type Direction = 'up' | 'down' | 'flat';
@@ -123,14 +142,6 @@ export const parseRange = (value: string | string[] | undefined): Range =>
 export const parseChartType = (
   value: string | string[] | undefined,
 ): ChartType => pick(CHART_TYPES, value, 'line');
-
-export const RANGE_LABELS: Record<Range, string> = {
-  '1D': 'Past 24 hours',
-  '1W': 'Past week',
-  '1M': 'Past month',
-  '1Y': 'Past year',
-  ALL: 'Past 5 years',
-};
 
 /** Reads `?market=` safely; anything unexpected falls back to the US. */
 export const parseMarket = (value: string | string[] | undefined): MarketId =>

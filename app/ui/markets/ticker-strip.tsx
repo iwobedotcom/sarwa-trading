@@ -1,11 +1,12 @@
 'use client';
 
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import type { Quote } from '@/app/lib/definitions';
 import { useQuotes } from '@/app/lib/realtime/hooks';
 import { formatPrice } from '@/app/lib/market/format';
 import { directionOf, formatPercent } from '@/app/lib/utils';
+import { useI18n } from '@/app/ui/i18n-provider';
 
 function TickerItems({ quotes }: { quotes: Quote[] }) {
   return quotes.map((quote) => {
@@ -38,10 +39,13 @@ function TickerItems({ quotes }: { quotes: Quote[] }) {
 /** Continuously scrolling strip of live prices. Pauses on hover; static under reduced motion. */
 export default function TickerStrip({ initial }: { initial: Quote[] }) {
   const quotes = useQuotes(initial);
+  const { t } = useI18n();
 
   return (
     <section
-      aria-label="Live prices ticker"
+      aria-label={t.overview.ticker}
+      // The marquee scrolls left to right like a tape in every language.
+      dir="ltr"
       className="group overflow-hidden rounded-2xl border border-border surface-card mask-x-from-94% mask-x-to-100% motion-reduce:overflow-x-auto"
     >
       <div className="flex w-max transition-opacity group-hover:[animation-play-state:paused] motion-safe:animate-marquee stale:opacity-45">

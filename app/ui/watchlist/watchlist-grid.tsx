@@ -1,10 +1,12 @@
 import { StarIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import {
   fetchMarketSnapshot,
   fetchWatchlistRows,
   type MarketRow,
 } from '@/app/lib/data';
+import { getI18n } from '@/app/lib/i18n/server';
+import { plural } from '@/app/lib/i18n/translate';
 import { Card } from '@/app/ui/card';
 import { LiveChangeBadge, LivePrice } from '@/app/ui/live-price';
 import Sparkline from '@/app/ui/sparkline';
@@ -22,14 +24,14 @@ function WatchCard({ row, starred }: { row: MarketRow; starred: boolean }) {
             href={`/stocks/${instrument.symbol}`}
             className="font-semibold after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus-ring"
           >
-            {instrument.symbol}
+            <bdi>{instrument.symbol}</bdi>
           </Link>
           <p className="truncate text-xs text-muted">{instrument.name}</p>
         </div>
         <StarButton
           symbol={instrument.symbol}
           starred={starred}
-          className="-mt-1 -mr-1"
+          className="-me-1 -mt-1"
         />
       </div>
       <div className="mt-5 flex items-end justify-between gap-3">
@@ -53,7 +55,7 @@ function WatchCard({ row, starred }: { row: MarketRow; starred: boolean }) {
 
 /** Shown instead of the grid when nothing is starred: explains how, and offers a few picks. */
 async function EmptyWatchlist() {
-  const rows = await fetchMarketSnapshot();
+  const [rows, { t }] = await Promise.all([fetchMarketSnapshot(), getI18n()]);
   const picks = [...rows]
     .sort(
       (a, b) =>
@@ -67,16 +69,13 @@ async function EmptyWatchlist() {
         <span className="mb-2 flex size-12 items-center justify-center rounded-2xl border border-border bg-surface-raised">
           <StarIcon className="size-6 text-subtle" aria-hidden />
         </span>
-        <h2 className="font-semibold">Your watchlist is empty</h2>
-        <p className="max-w-sm text-sm text-muted">
-          Star a stock from the market overview or its detail page and it will
-          show up here, with live prices.
-        </p>
+        <h2 className="font-semibold">{t.watchlist.emptyTitle}</h2>
+        <p className="max-w-sm text-sm text-muted">{t.watchlist.emptyBody}</p>
         <Link
           href="/"
           className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
         >
-          Browse markets
+          {t.watchlist.browse}
         </Link>
       </Card>
       <section aria-labelledby="picks-heading" className="mt-8">
@@ -84,7 +83,7 @@ async function EmptyWatchlist() {
           id="picks-heading"
           className="mb-3 text-[15px] font-semibold tracking-tight"
         >
-          Today&apos;s biggest movers
+          {t.watchlist.movers}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {picks.map((row) => (
@@ -97,7 +96,10 @@ async function EmptyWatchlist() {
 }
 
 export default async function WatchlistGrid() {
-  const rows = await fetchWatchlistRows();
+  const [rows, { locale, t }] = await Promise.all([
+    fetchWatchlistRows(),
+    getI18n(),
+  ]);
   if (rows.length === 0) return <EmptyWatchlist />;
 
   return (
@@ -107,11 +109,10 @@ export default async function WatchlistGrid() {
           id="watchlist-heading"
           className="text-[15px] font-semibold tracking-tight"
         >
-          Starred stocks
+          {t.watchlist.starred}
         </h2>
         <p className="text-sm text-muted tabular-nums">
-          {rows.length} {rows.length === 1 ? 'stock' : 'stocks'} · prices update
-          live
+          {plural(locale, t.watchlist.count, rows.length)} · {t.watchlist.live}
         </p>
       </div>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">

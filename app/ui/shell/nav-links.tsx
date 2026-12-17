@@ -2,13 +2,15 @@
 
 import { Squares2X2Icon, StarIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import { usePathname } from 'next/navigation';
+import { stripLocale } from '@/app/lib/i18n/config';
+import { useI18n } from '@/app/ui/i18n-provider';
 
 const links = [
-  { name: 'Overview', href: '/', icon: Squares2X2Icon },
-  { name: 'Watchlist', href: '/watchlist', icon: StarIcon },
-];
+  { key: 'overview', href: '/', icon: Squares2X2Icon },
+  { key: 'watchlist', href: '/watchlist', icon: StarIcon },
+] as const;
 
 function isActive(pathname: string, href: string) {
   // Stock detail pages belong to the markets overview section.
@@ -22,7 +24,8 @@ export default function NavLinks({
 }: {
   badges?: Partial<Record<string, React.ReactNode>>;
 }) {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
+  const { t } = useI18n();
 
   return (
     <>
@@ -31,7 +34,7 @@ export default function NavLinks({
         const active = isActive(pathname, link.href);
         return (
           <Link
-            key={link.name}
+            key={link.key}
             href={link.href}
             aria-current={active ? 'page' : undefined}
             className={clsx(
@@ -44,7 +47,7 @@ export default function NavLinks({
             {active ? (
               <span
                 aria-hidden
-                className="absolute top-1/2 -left-4 hidden h-5 w-0.75 -translate-y-1/2 rounded-r-full bg-accent shadow-[0_0_12px_2px_var(--glow)] md:block"
+                className="absolute -start-4 top-1/2 hidden h-5 w-0.75 -translate-y-1/2 rounded-e-full bg-accent shadow-[0_0_12px_2px_var(--glow)] md:block"
               />
             ) : null}
             <LinkIcon
@@ -54,7 +57,7 @@ export default function NavLinks({
               )}
               aria-hidden
             />
-            <span>{link.name}</span>
+            <span>{t.nav[link.key]}</span>
             {badges[link.href]}
           </Link>
         );

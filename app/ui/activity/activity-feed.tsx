@@ -2,10 +2,11 @@ import { EyeIcon, StarIcon } from '@heroicons/react/16/solid';
 // The outline star mirrors the unstarred button.
 import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import { clearActivity } from '@/app/lib/actions';
 import { fetchActivity } from '@/app/lib/data';
 import type { ActivityKind } from '@/app/lib/definitions';
+import { getI18n } from '@/app/lib/i18n/server';
 import ClearHistory from '@/app/ui/activity/clear-history';
 import HistorySync from '@/app/ui/activity/history-sync';
 import TimeAgo from '@/app/ui/activity/time-ago';
@@ -13,41 +14,45 @@ import { Card, CardHeader } from '@/app/ui/card';
 
 const KINDS: Record<
   ActivityKind,
-  { verb: string; icon: typeof StarOutlineIcon; tone: string }
+  { icon: typeof StarOutlineIcon; tone: string }
 > = {
-  view: { verb: 'Viewed', icon: EyeIcon, tone: 'text-subtle' },
-  star: { verb: 'Starred', icon: StarIcon, tone: 'text-accent' },
-  unstar: {
-    verb: 'Removed from watchlist',
-    icon: StarOutlineIcon,
-    tone: 'text-subtle',
-  },
+  view: { icon: EyeIcon, tone: 'text-subtle' },
+  star: { icon: StarIcon, tone: 'text-accent' },
+  unstar: { icon: StarOutlineIcon, tone: 'text-subtle' },
 };
 
 /** The visitor's own recent views and watchlist changes, newest first. */
 export default async function ActivityFeed() {
-  const { rendered, now, items } = await fetchActivity();
+  const [{ rendered, now, items }, { t }] = await Promise.all([
+    fetchActivity(),
+    getI18n(),
+  ]);
 
   return (
     <Card>
       <HistorySync rendered={rendered} />
       <CardHeader
-        title="Your activity"
-        description="Saved in this browser only"
+        title={t.activity.title}
+        description={t.activity.description}
         action={
           items.length > 0 ? (
-            <ClearHistory action={clearActivity} label="Clear your activity" />
+            <ClearHistory
+              action={clearActivity}
+              label={t.activity.clearActivity}
+              text={t.activity.clear}
+            />
           ) : null
         }
       />
       {items.length === 0 ? (
         <p className="px-5 pt-3 pb-6 text-sm text-muted md:px-6">
-          Nothing yet. Stocks you open or star will show up here.
+          {t.activity.empty}
         </p>
       ) : (
         <ol className="p-2 pt-3">
           {items.map((item) => {
-            const { verb, icon: Icon, tone } = KINDS[item.kind];
+            const { icon: Icon, tone } = KINDS[item.kind];
+            const verb = t.activity[item.kind];
             return (
               <li key={`${item.kind}-${item.symbol}-${item.at}`}>
                 <Link
@@ -60,7 +65,7 @@ export default async function ActivityFeed() {
                   <span className="min-w-0 grow">
                     <span className="block truncate text-sm">
                       <span className="text-muted">{verb} </span>
-                      <span className="font-semibold">{item.symbol}</span>
+                      <bdi className="font-semibold">{item.symbol}</bdi>
                     </span>
                     <span className="block truncate text-xs text-muted">
                       {item.name}

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { getI18n } from '@/app/lib/i18n/server';
+import { fill } from '@/app/lib/i18n/translate';
 import { getInstrument, instruments } from '@/app/lib/market/instruments';
 import {
   ChartSkeleton,
@@ -20,24 +22,26 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  props: PageProps<'/stocks/[symbol]'>,
+  props: PageProps<'/[lang]/stocks/[symbol]'>,
 ): Promise<Metadata> {
-  const { symbol } = await props.params;
+  const [{ symbol }, { t }] = await Promise.all([props.params, getI18n()]);
   const instrument = getInstrument(decodeURIComponent(symbol));
-  if (!instrument) return { title: 'Stock not found' };
+  if (!instrument) return { title: t.stock.notFound };
   return {
     title: `${instrument.symbol} · ${instrument.name}`,
-    description: `Live price and historical chart for ${instrument.name} (${instrument.symbol}).`,
+    description: fill(t.stock.metaDescription, instrument),
   };
 }
 
-export default async function Page(props: PageProps<'/stocks/[symbol]'>) {
-  const { symbol: raw } = await props.params;
+export default async function Page(
+  props: PageProps<'/[lang]/stocks/[symbol]'>,
+) {
+  const { symbol: raw, lang } = await props.params;
   const instrument = getInstrument(decodeURIComponent(raw));
   if (!instrument) notFound();
   // One canonical URL per stock: /stocks/aapl → /stocks/AAPL.
   if (raw !== instrument.symbol)
-    permanentRedirect(`/stocks/${instrument.symbol}`);
+    permanentRedirect(`/${lang}/stocks/${instrument.symbol}`);
 
   const { symbol } = instrument;
   return (

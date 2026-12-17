@@ -36,7 +36,9 @@ const StarSchema = z.object({
   starred: z.boolean(),
 });
 
-export type WatchlistState = { ok: true } | { ok: false; message: string };
+/** Errors are codes, not text: actions can't read the locale, the button translates. */
+export type WatchlistState =
+  { ok: true } | { ok: false; error: 'invalid' | 'failed' };
 
 /**
  * Stars or unstars a stock. Setting the cookie makes Next re-render the current page,
@@ -48,7 +50,7 @@ export async function setStarred(
 ): Promise<WatchlistState> {
   const parsed = StarSchema.safeParse({ symbol, starred });
   if (!parsed.success) {
-    return { ok: false, message: 'That stock could not be updated.' };
+    return { ok: false, error: 'invalid' };
   }
 
   try {
@@ -72,7 +74,7 @@ export async function setStarred(
     return { ok: true };
   } catch (error) {
     console.error('Watchlist error:', error);
-    return { ok: false, message: 'Could not update your watchlist.' };
+    return { ok: false, error: 'failed' };
   }
 }
 

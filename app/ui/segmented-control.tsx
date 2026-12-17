@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 
 export type Segment = { label: string; href: string; active: boolean };
 

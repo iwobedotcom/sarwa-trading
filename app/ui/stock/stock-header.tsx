@@ -1,24 +1,25 @@
 import { Suspense } from 'react';
 import type { Instrument } from '@/app/lib/definitions';
-import { getMarket } from '@/app/lib/market/markets';
+import { getI18n } from '@/app/lib/i18n/server';
 import Flag from '@/app/ui/flag';
 import { LiveChangeBadge } from '@/app/ui/live-price';
 import { StarButtonSkeleton } from '@/app/ui/skeletons';
 import StockAvatar from '@/app/ui/stock-avatar';
 import StarToggle from '@/app/ui/watchlist/star-toggle';
 
-export default function StockHeader({
+export default async function StockHeader({
   instrument,
 }: {
   instrument: Instrument;
 }) {
+  const { t } = await getI18n();
   return (
     <div className="mb-6 flex items-center gap-3 md:mb-8 md:gap-4">
       <StockAvatar symbol={instrument.symbol} size="lg" />
       <div className="min-w-0 grow">
         <div className="flex items-center gap-2.5">
           <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[34px]">
-            {instrument.symbol}
+            <bdi>{instrument.symbol}</bdi>
           </h1>
           <LiveChangeBadge symbol={instrument.symbol} />
         </div>
@@ -31,13 +32,13 @@ export default function StockHeader({
           <span aria-hidden className="mx-1.5 text-subtle">
             ·
           </span>
-          {instrument.sector}
+          {t.sectors[instrument.sector] ?? instrument.sector}
           <span aria-hidden className="mx-1.5 text-subtle">
             ·
           </span>
           <span className="inline-flex items-center gap-1.5 align-middle">
             <Flag market={instrument.market} className="h-3 w-[18px]" />
-            {getMarket(instrument.market).name}
+            {t.markets[instrument.market]}
           </span>
         </p>
       </div>

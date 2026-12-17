@@ -96,14 +96,25 @@ export type MarketFacts = {
 export type SignalKind =
   'range-high' | 'range-low' | 'big-move' | 'streak' | 'ma-cross' | 'volume';
 
+/** What a signal says, as data: the text is written per language when it's shown. */
+export type SignalMessage =
+  | {
+      key: 'high52' | 'high30' | 'low52' | 'low30';
+      level: number;
+      currency: Currency;
+    }
+  | { key: 'move'; /** Signed. */ percent: number }
+  | { key: 'cross'; above: boolean; level: number; currency: Currency }
+  | { key: 'streak'; /** Signed: negative for falling days. */ days: number }
+  | { key: 'volume'; ratio: number };
+
 /** A factual market event (never a recommendation). */
 export type Signal = {
   id: string;
   symbol: string;
   kind: SignalKind;
   direction: 'up' | 'down' | 'neutral';
-  title: string;
-  detail: string;
+  message: SignalMessage;
   /** Higher sorts first; comparable across kinds. */
   strength: number;
 };
@@ -112,3 +123,6 @@ export type ActivityKind = 'view' | 'star' | 'unstar';
 
 /** Something the visitor did, kept in their browser only. `at` is epoch milliseconds. */
 export type ActivityEvent = { kind: ActivityKind; symbol: string; at: number };
+
+export const LOCALES = ['en', 'ar'] as const;
+export type Locale = (typeof LOCALES)[number];

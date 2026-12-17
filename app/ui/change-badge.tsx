@@ -16,7 +16,10 @@ export default function ChangeBadge({
   const Icon = direction === 'down' ? ArrowDownRightIcon : ArrowUpRightIcon;
 
   return (
+    // Always left-to-right: in Arabic text a leading "-" or "+" would otherwise move
+    // to the far side of the number.
     <span
+      dir="ltr"
       className={clsx(
         'inline-flex items-center gap-0.5 rounded-md font-medium tabular-nums',
         size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1 text-[13px]',

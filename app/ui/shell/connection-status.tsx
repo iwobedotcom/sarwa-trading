@@ -1,17 +1,17 @@
 'use client';
 
 import { useFeedHealth, useFeedKind } from '@/app/lib/realtime/hooks';
+import { useI18n } from '@/app/ui/i18n-provider';
 import LiveIndicator from '@/app/ui/live-indicator';
-
-const descriptions = {
-  websocket:
-    'Streaming simulated prices from the market feed server over WebSocket.',
-  simulated: 'Simulating prices in your browser (no feed server configured).',
-};
 
 export default function ConnectionStatus() {
   const { status, stale } = useFeedHealth();
   const kind = useFeedKind();
+  const { t } = useI18n();
+  const descriptions = {
+    websocket: t.topBar.feedWebsocket,
+    simulated: t.topBar.feedSimulated,
+  };
 
   return (
     <div
@@ -19,7 +19,7 @@ export default function ConnectionStatus() {
       title={kind ? descriptions[kind] : undefined}
       className="flex items-center"
     >
-      <span className="sr-only">Price feed status:</span>
+      <span className="sr-only">{t.topBar.feedStatus}</span>
       <LiveIndicator status={status} stale={stale} />
     </div>
   );

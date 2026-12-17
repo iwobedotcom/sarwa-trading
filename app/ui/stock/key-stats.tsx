@@ -1,24 +1,25 @@
 import { fetchKeyStats } from '@/app/lib/data';
+import { getI18n } from '@/app/lib/i18n/server';
 import { formatPrice } from '@/app/lib/market/format';
 import { formatCompactNumber } from '@/app/lib/utils';
 import { Card, CardHeader, Eyebrow } from '@/app/ui/card';
 
 export default async function KeyStats({ symbol }: { symbol: string }) {
-  const stats = await fetchKeyStats(symbol);
+  const [stats, { t }] = await Promise.all([fetchKeyStats(symbol), getI18n()]);
   if (!stats) return null;
 
   const items = [
-    { label: 'Open (24h)', value: formatPrice(symbol, stats.open) },
-    { label: 'High (24h)', value: formatPrice(symbol, stats.high) },
-    { label: 'Low (24h)', value: formatPrice(symbol, stats.low) },
-    { label: 'Volume (24h)', value: formatCompactNumber(stats.volume) },
-    { label: '52-week high', value: formatPrice(symbol, stats.yearHigh) },
-    { label: '52-week low', value: formatPrice(symbol, stats.yearLow) },
+    { label: t.stock.open24h, value: formatPrice(symbol, stats.open) },
+    { label: t.stock.high24h, value: formatPrice(symbol, stats.high) },
+    { label: t.stock.low24h, value: formatPrice(symbol, stats.low) },
+    { label: t.stock.volume24h, value: formatCompactNumber(stats.volume) },
+    { label: t.stock.high52w, value: formatPrice(symbol, stats.yearHigh) },
+    { label: t.stock.low52w, value: formatPrice(symbol, stats.yearLow) },
   ];
 
   return (
     <Card>
-      <CardHeader title="Key stats" />
+      <CardHeader title={t.stock.keyStats} />
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 p-5 md:p-6">
         {items.map((item) => (
           <div key={item.label}>

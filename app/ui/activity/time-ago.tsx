@@ -1,7 +1,9 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { intlLocale } from '@/app/lib/i18n/translate';
 import { formatRelativeTime } from '@/app/lib/utils';
+import { useI18n } from '@/app/ui/i18n-provider';
 
 const TICK_MS = 30_000;
 
@@ -18,13 +20,14 @@ const getNow = () => Math.floor(Date.now() / TICK_MS) * TICK_MS;
  */
 export default function TimeAgo({ at, now }: { at: number; now: number }) {
   const current = useSyncExternalStore(subscribe, getNow, () => now);
+  const { locale } = useI18n();
   return (
     <time
       dateTime={new Date(at).toISOString()}
-      title={new Date(at).toLocaleString()}
+      title={new Date(at).toLocaleString(intlLocale(locale))}
       className="text-xs whitespace-nowrap text-subtle tabular-nums"
     >
-      {formatRelativeTime(at, current)}
+      {formatRelativeTime(at, current, locale)}
     </time>
   );
 }

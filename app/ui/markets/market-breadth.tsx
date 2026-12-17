@@ -1,12 +1,14 @@
 'use client';
 
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import type { Quote } from '@/app/lib/definitions';
 import { useQuotes } from '@/app/lib/realtime/hooks';
 import { formatPrice } from '@/app/lib/market/format';
 import { Card, Eyebrow } from '@/app/ui/card';
 import ChangeBadge from '@/app/ui/change-badge';
+import { fill } from '@/app/lib/i18n/translate';
+import { useI18n } from '@/app/ui/i18n-provider';
 
 function Stat({
   label,
@@ -65,7 +67,7 @@ function Mover({ quote, label }: { quote: Quote; label: string }) {
         title={quote.symbol}
         className="block truncate rounded-sm transition-colors hover:text-accent"
       >
-        {quote.symbol}
+        <bdi>{quote.symbol}</bdi>
       </Link>
     </Stat>
   );
@@ -74,6 +76,7 @@ function Mover({ quote, label }: { quote: Quote; label: string }) {
 /** Live market breadth: advancers vs decliners, the average move and the day's extremes. */
 export default function MarketBreadth({ initial }: { initial: Quote[] }) {
   const quotes = useQuotes(initial);
+  const { t } = useI18n();
   if (quotes.length === 0) return null;
 
   const advancers = quotes.filter((q) => q.changePercent > 0).length;
@@ -86,12 +89,15 @@ export default function MarketBreadth({ initial }: { initial: Quote[] }) {
   return (
     <div className="mt-4 grid grid-cols-2 gap-3 transition-opacity md:gap-4 xl:grid-cols-4 stale:opacity-60">
       <Stat
-        label="Market breadth"
+        label={t.overview.breadth}
         footer={
           <div
             className="flex h-1.5 w-full overflow-hidden rounded-full bg-negative/70"
             role="img"
-            aria-label={`${advancers} advancing, ${decliners} declining`}
+            aria-label={fill(t.overview.advancing, {
+              up: advancers,
+              down: decliners,
+            })}
           >
             <div
               className="h-full rounded-full bg-positive transition-[width] duration-700"
@@ -103,17 +109,21 @@ export default function MarketBreadth({ initial }: { initial: Quote[] }) {
         {advancers}
         <span className="text-base font-medium text-muted">
           {' '}
-          / {quotes.length} up
+          {fill(t.overview.up, { count: quotes.length })}
         </span>
       </Stat>
       <Stat
-        label="Average move"
-        footer={<span>Across all {quotes.length} listings, 24h</span>}
+        label={t.overview.averageMove}
+        footer={
+          <span>
+            {fill(t.overview.acrossListings, { count: quotes.length })}
+          </span>
+        }
       >
         <ChangeBadge percent={Math.round(average * 100) / 100} />
       </Stat>
-      <Mover label="Top gainer" quote={sorted[0]!} />
-      <Mover label="Top loser" quote={sorted.at(-1)!} />
+      <Mover label={t.overview.topGainer} quote={sorted[0]!} />
+      <Mover label={t.overview.topLoser} quote={sorted.at(-1)!} />
     </div>
   );
 }

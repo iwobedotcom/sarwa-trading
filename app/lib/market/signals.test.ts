@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { MarketFacts, Quote } from '@/app/lib/definitions';
+import { ar as arDictionary } from '@/app/lib/i18n/dictionaries/ar';
+import { en } from '@/app/lib/i18n/dictionaries/en';
+import { describeSignal } from '@/app/lib/i18n/signals';
+import type { MarketFacts, Quote, Signal } from '@/app/lib/definitions';
 import { quoteAt } from '@/app/lib/market/engine';
 import { getInstrument, instruments } from '@/app/lib/market/instruments';
 import { computeFacts, deriveSignals } from '@/app/lib/market/signals';
@@ -47,6 +50,9 @@ describe('computeFacts', () => {
   });
 });
 
+const title = (signal: Signal | undefined) =>
+  signal ? describeSignal(signal, 'en', en.signals).title : undefined;
+
 describe('deriveSignals', () => {
   it('is quiet when nothing unusual is happening', () => {
     expect(deriveSignals(facts, quote(100.5))).toEqual([]);
@@ -54,18 +60,18 @@ describe('deriveSignals', () => {
 
   it('reports the widest range a price breaks out of', () => {
     expect(kinds(facts, quote(112))).toEqual(['range-high:up']);
-    expect(deriveSignals(facts, quote(121))[0]?.title).toBe(
+    expect(title(deriveSignals(facts, quote(121))[0])).toBe(
       'At a 52-week high',
     );
-    expect(deriveSignals(facts, quote(85))[0]?.title).toBe('At a 30-day low');
-    expect(deriveSignals(facts, quote(79))[0]?.title).toBe('At a 52-week low');
+    expect(title(deriveSignals(facts, quote(85))[0])).toBe('At a 30-day low');
+    expect(title(deriveSignals(facts, quote(79))[0])).toBe('At a 52-week low');
   });
 
   it('reports big 24h moves in either direction', () => {
-    expect(deriveSignals(facts, quote(100.5, 3.2))[0]?.title).toBe(
+    expect(title(deriveSignals(facts, quote(100.5, 3.2))[0])).toBe(
       'Up 3.20% in 24 hours',
     );
-    expect(deriveSignals(facts, quote(100.5, -2.6))[0]?.title).toBe(
+    expect(title(deriveSignals(facts, quote(100.5, -2.6))[0])).toBe(
       'Down 2.60% in 24 hours',
     );
     expect(deriveSignals(facts, quote(100.5, 2.4))).toEqual([]);
@@ -86,7 +92,7 @@ describe('deriveSignals', () => {
 
   it('reports streaks and heavy volume', () => {
     expect(
-      deriveSignals({ ...facts, streak: -5 }, quote(100.5))[0]?.title,
+      title(deriveSignals({ ...facts, streak: -5 }, quote(100.5))[0]),
     ).toBe('Down 5 days in a row');
     expect(kinds({ ...facts, streak: 3 }, quote(100.5))).toEqual([]);
     expect(kinds({ ...facts, volumeRatio: 1.8 }, quote(100.5))).toEqual([
@@ -115,5 +121,25 @@ describe('deriveSignals', () => {
         }
       }
     }
+  });
+});
+
+describe('describeSignal', () => {
+  it('writes Arabic with the right plural form and Latin numbers', () => {
+    const ar = (days: number) =>
+      describeSignal(
+        {
+          id: 'x',
+          symbol: 'EMAAR.AE',
+          kind: 'streak',
+          direction: days > 0 ? 'up' : 'down',
+          strength: 1,
+          message: { key: 'streak', days },
+        },
+        'ar',
+        arDictionary.signals,
+      ).title;
+    expect(ar(5)).toBe('ارتفع 5 أيام متتالية');
+    expect(ar(-12)).toBe('انخفض 12 يومًا متتاليًا');
   });
 });

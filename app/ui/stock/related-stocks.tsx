@@ -1,17 +1,21 @@
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import { fetchRelatedStocks } from '@/app/lib/data';
+import { getI18n } from '@/app/lib/i18n/server';
 import { Card, CardHeader } from '@/app/ui/card';
 import { LiveChangeBadge, LivePrice } from '@/app/ui/live-price';
 import StockAvatar from '@/app/ui/stock-avatar';
 
 export default async function RelatedStocks({ symbol }: { symbol: string }) {
-  const rows = await fetchRelatedStocks(symbol);
+  const [rows, { t }] = await Promise.all([
+    fetchRelatedStocks(symbol),
+    getI18n(),
+  ]);
 
   return (
     <Card>
       <CardHeader
-        title="You might also watch"
-        description="Same sector first, then today's movers"
+        title={t.stock.related}
+        description={t.stock.relatedDescription}
       />
       <ul className="p-2 pt-3">
         {rows.map(({ instrument, quote }) => (
@@ -23,7 +27,7 @@ export default async function RelatedStocks({ symbol }: { symbol: string }) {
               <StockAvatar symbol={instrument.symbol} size="sm" />
               <span className="min-w-0 grow">
                 <span className="block text-sm font-semibold">
-                  {instrument.symbol}
+                  <bdi>{instrument.symbol}</bdi>
                 </span>
                 <span className="block truncate text-xs text-muted">
                   {instrument.name}

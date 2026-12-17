@@ -2,9 +2,12 @@
 export default function ClearHistory({
   action,
   label,
+  text,
 }: {
   action: () => Promise<void>;
+  /** Full accessible name, e.g. "Clear recently viewed". */
   label: string;
+  text: string;
 }) {
   return (
     <form action={action}>
@@ -13,7 +16,7 @@ export default function ClearHistory({
         aria-label={label}
         className="rounded-lg px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
       >
-        Clear
+        {text}
       </button>
     </form>
   );

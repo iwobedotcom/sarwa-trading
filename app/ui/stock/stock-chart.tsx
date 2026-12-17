@@ -19,11 +19,19 @@ import {
 } from 'lightweight-charts';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
-import type { Candle, ChartType, Quote, Range } from '@/app/lib/definitions';
+import type {
+  Candle,
+  ChartType,
+  Locale,
+  Quote,
+  Range,
+} from '@/app/lib/definitions';
+import { fill, intlLocale } from '@/app/lib/i18n/translate';
 import { RANGE_CONFIG } from '@/app/lib/market/engine';
 import { formatPrice, formatSignedPrice } from '@/app/lib/market/format';
 import { useQuote } from '@/app/lib/realtime/hooks';
-import { directionOf, formatPercent, RANGE_LABELS } from '@/app/lib/utils';
+import { directionOf, formatPercent } from '@/app/lib/utils';
+import { useI18n } from '@/app/ui/i18n-provider';
 import { LivePrice } from '@/app/ui/live-price';
 import { readChartTheme } from '@/app/ui/stock/chart-theme';
 
@@ -41,8 +49,8 @@ const fromChartTime = (time: Time) => (time as number) * 1000;
 const isIntraday = (range: Range) =>
   range === '1D' || range === '1W' || range === '1M';
 
-function formatHoverTime(ms: number, range: Range) {
-  return new Intl.DateTimeFormat('en-GB', {
+function formatHoverTime(ms: number, range: Range, locale: Locale) {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     weekday: range === '1D' || range === '1W' ? 'short' : undefined,
     day: 'numeric',
     month: 'short',
@@ -52,20 +60,21 @@ function formatHoverTime(ms: number, range: Range) {
   }).format(ms);
 }
 
-function formatTick(time: Time, type: TickMarkType) {
+function formatTick(time: Time, type: TickMarkType, locale: Locale) {
   const date = new Date(fromChartTime(time));
+  const tag = intlLocale(locale);
   switch (type) {
     case TickMarkType.Year:
       return String(date.getFullYear());
     case TickMarkType.Month:
-      return date.toLocaleDateString('en-GB', { month: 'short' });
+      return date.toLocaleDateString(tag, { month: 'short' });
     case TickMarkType.DayOfMonth:
-      return date.toLocaleDateString('en-GB', {
+      return date.toLocaleDateString(tag, {
         day: 'numeric',
         month: 'short',
       });
     default:
-      return date.toLocaleTimeString('en-GB', {
+      return date.toLocaleTimeString(tag, {
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -105,6 +114,7 @@ export default function StockChart({
   const lastTickRef = useRef(0);
   const [hover, setHover] = useState<Hover | null>(null);
   const { resolvedTheme } = useTheme();
+  const { locale, t } = useI18n();
   const entry = useQuote(symbol, initialQuote);
   const interval = RANGE_CONFIG[range].interval;
 
@@ -141,7 +151,8 @@ export default function StockChart({
         secondsVisible: false,
         fixLeftEdge: true,
         fixRightEdge: true,
-        tickMarkFormatter: formatTick,
+        tickMarkFormatter: (time: Time, type: TickMarkType) =>
+          formatTick(time, type, locale),
       },
       crosshair: {
         mode: CrosshairMode.Magnet,
@@ -161,7 +172,7 @@ export default function StockChart({
       localization: {
         priceFormatter: (price: number) => formatPrice(symbol, price),
         timeFormatter: (time: Time) =>
-          formatHoverTime(fromChartTime(time), range),
+          formatHoverTime(fromChartTime(time), range, locale),
       },
       // A fixed, full-range view reads better than a pannable one at this size.
       handleScroll: false,
@@ -256,7 +267,7 @@ export default function StockChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [candles, chartType, range, resolvedTheme, symbol]);
+  }, [candles, chartType, locale, range, resolvedTheme, symbol]);
 
   // Stream live quotes into the last candle, opening a new one at each interval boundary.
   useEffect(() => {
@@ -328,6 +339,7 @@ export default function StockChart({
           </p>
           <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
             <span
+              dir="ltr"
               className={clsx('font-medium tabular-nums', {
                 'text-positive': direction === 'up',
                 'text-negative': direction === 'down',
@@ -338,14 +350,16 @@ export default function StockChart({
               {formatPercent(changePercent)})
             </span>
             <span className="text-muted">
-              {hover ? formatHoverTime(hover.time, range) : RANGE_LABELS[range]}
+              {hover
+                ? formatHoverTime(hover.time, range, locale)
+                : t.ranges[range]}
             </span>
           </p>
           {hover && chartType === 'candle' ? (
             <dl className="mt-2 flex gap-3 text-xs text-muted tabular-nums">
               {(['open', 'high', 'low', 'close'] as const).map((key) => (
                 <div key={key} className="flex gap-1">
-                  <dt className="uppercase">{key[0]}</dt>
+                  <dt className="uppercase">{t.stock.ohlc[key]}</dt>
                   <dd className="text-foreground">
                     {formatPrice(symbol, hover[key])}
                   </dd>
@@ -360,7 +374,15 @@ export default function StockChart({
       <div
         ref={containerRef}
         role="img"
-        aria-label={`${symbol} ${chartType} chart, ${RANGE_LABELS[range].toLowerCase()}: from ${formatPrice(symbol, periodStart)} to ${formatPrice(symbol, candles.at(-1)?.close ?? periodStart)}.`}
+        aria-label={fill(t.stock.chartLabel, {
+          symbol,
+          range: t.ranges[range],
+          from: formatPrice(symbol, periodStart),
+          to: formatPrice(symbol, candles.at(-1)?.close ?? periodStart),
+        })}
+        // The chart keeps time running left to right and its price scale on the
+        // right in every language, as trading platforms in Arabic do.
+        dir="ltr"
         className="mt-4 h-[340px] w-full transition-opacity md:h-[420px] stale:opacity-60"
       />
     </>

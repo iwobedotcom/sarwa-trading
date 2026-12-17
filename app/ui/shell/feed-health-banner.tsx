@@ -4,17 +4,20 @@ import { ExclamationTriangleIcon } from '@heroicons/react/20/solid';
 import { useEffect } from 'react';
 import type { FeedHealth } from '@/app/lib/realtime/price-store';
 import { useFeedHealth } from '@/app/lib/realtime/hooks';
+import type { Dictionary } from '@/app/lib/i18n/dictionaries';
+import { fill } from '@/app/lib/i18n/translate';
 import { formatTime } from '@/app/lib/utils';
+import { useI18n } from '@/app/ui/i18n-provider';
 
-function message({ status, asOf }: FeedHealth) {
-  const since = asOf
-    ? ` Showing prices as of ${formatTime(asOf)}.`
-    : ' Showing prices from when the page loaded.';
-  if (status === 'offline')
-    return `You're offline, so live prices are paused.${since}`;
-  if (status === 'reconnecting')
-    return `Lost the connection to the price feed. Reconnecting…${since}`;
-  return `Prices are delayed: the feed has stopped sending updates.${since}`;
+function message({ status, asOf }: FeedHealth, t: Dictionary['feedBanner']) {
+  const since = asOf ? fill(t.asOf, { time: formatTime(asOf) }) : t.sinceLoad;
+  const what =
+    status === 'offline'
+      ? t.offline
+      : status === 'reconnecting'
+        ? t.reconnecting
+        : t.stale;
+  return `${what} ${since}`;
 }
 
 /**
@@ -23,6 +26,7 @@ function message({ status, asOf }: FeedHealth) {
  */
 export default function FeedHealthBanner() {
   const health = useFeedHealth();
+  const { t } = useI18n();
 
   useEffect(() => {
     document.documentElement.dataset.feed = health.stale ? 'stale' : 'fresh';
@@ -37,7 +41,7 @@ export default function FeedHealthBanner() {
             className="size-4.5 shrink-0 text-warning"
             aria-hidden
           />
-          <p>{message(health)}</p>
+          <p>{message(health, t.feedBanner)}</p>
         </div>
       ) : null}
     </div>

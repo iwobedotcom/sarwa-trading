@@ -6,15 +6,11 @@ import {
   type ChartType,
   type Range,
 } from '@/app/lib/definitions';
+import { getI18n } from '@/app/lib/i18n/server';
 import { parseChartType, parseRange } from '@/app/lib/utils';
 import { Card } from '@/app/ui/card';
 import SegmentedControl from '@/app/ui/segmented-control';
 import StockChart from '@/app/ui/stock/stock-chart';
-
-const CHART_LABELS: Record<ChartType, string> = {
-  line: 'Line',
-  candle: 'Candles',
-};
 
 // Defaults are left out of the URL so the canonical link stays clean.
 function chartHref(symbol: string, range: Range, chart: ChartType) {
@@ -32,7 +28,11 @@ export default async function ChartSection({
   symbol: string;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
+  const [params, { t }] = await Promise.all([searchParams, getI18n()]);
+  const chartLabels: Record<ChartType, string> = {
+    line: t.stock.line,
+    candle: t.stock.candles,
+  };
   const range = parseRange(params.range);
   const chartType = parseChartType(params.chart);
   const detail = await fetchStockChart(symbol, range);
@@ -40,7 +40,7 @@ export default async function ChartSection({
 
   return (
     <Card className="overflow-hidden pb-2">
-      <h2 className="sr-only">Price chart</h2>
+      <h2 className="sr-only">{t.stock.chart}</h2>
       <StockChart
         symbol={symbol}
         range={range}
@@ -50,16 +50,16 @@ export default async function ChartSection({
         controls={
           <>
             <SegmentedControl
-              label="Chart type"
+              label={t.stock.chartType}
               size="sm"
               segments={CHART_TYPES.map((type) => ({
-                label: CHART_LABELS[type],
+                label: chartLabels[type],
                 href: chartHref(symbol, range, type),
                 active: type === chartType,
               }))}
             />
             <SegmentedControl
-              label="Time range"
+              label={t.stock.timeRange}
               size="sm"
               segments={RANGES.map((option) => ({
                 label: option,

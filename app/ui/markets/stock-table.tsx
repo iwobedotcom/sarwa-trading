@@ -1,13 +1,14 @@
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/16/solid';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import {
   fetchMarketRows,
   fetchWatchlist,
   type MarketRow,
 } from '@/app/lib/data';
-import { getMarket } from '@/app/lib/market/markets';
+import { getI18n } from '@/app/lib/i18n/server';
+import { fill, isolate, plural } from '@/app/lib/i18n/translate';
 import { parsePage } from '@/app/lib/utils';
 import { Card, CardHeader } from '@/app/ui/card';
 import { LiveChangeBadge, LivePrice } from '@/app/ui/live-price';
@@ -39,14 +40,14 @@ function SortHeader({
   column,
   current,
   params,
-  align = 'left',
+  align = 'start',
   className,
 }: {
   label: string;
   column: SortKey;
   current: { sort: SortKey; dir: SortDir };
   params: SearchParams;
-  align?: 'left' | 'right';
+  align?: 'start' | 'end';
   className?: string;
 }) {
   const active = current.sort === column;
@@ -75,7 +76,7 @@ function SortHeader({
         replace
         className={clsx(
           'inline-flex items-center gap-1 rounded-sm transition-colors hover:text-foreground',
-          align === 'right' && 'flex-row-reverse',
+          align === 'end' && 'flex-row-reverse',
           active && 'text-foreground',
         )}
       >
@@ -97,9 +98,10 @@ export default async function StockTable({
   const params = await searchParams;
   const { market, type, sector, query, sort, dir, page } =
     parseOverviewParams(params);
-  const [rows, watchlist] = await Promise.all([
+  const [rows, watchlist, { locale, t }] = await Promise.all([
     fetchMarketRows(market),
     fetchWatchlist(),
+    getI18n(),
   ]);
 
   const hasEtfs = rows.some((row) => row.instrument.assetClass === 'etf');
@@ -125,8 +127,28 @@ export default async function StockTable({
   // Only this page renders, so only these rows subscribe to live prices.
   const visible = matching.slice(from, from + PAGE_SIZE);
   const filtered = Boolean(query || sector);
-  const noun =
-    type === 'etf' ? 'ETFs' : type === 'stock' ? 'stocks' : 'listings';
+  const nounForms =
+    t.table.count[
+      type === 'etf' ? 'etfs' : type === 'stock' ? 'stocks' : 'listings'
+    ];
+  const counted = (count: number) => plural(locale, nounForms, count);
+  const sectorName = sector ? (t.sectors[sector] ?? sector) : undefined;
+  const summary = [
+    matching.length === 0
+      ? t.table.noneMatch
+      : filtered
+        ? fill(t.table.matching, {
+            matching: matching.length,
+            total: counted(ofType.length),
+          })
+        : counted(ofType.length),
+    totalPages > 1
+      ? fill(t.table.showing, { from: from + 1, to: from + visible.length })
+      : null,
+    matching.length > 0 ? t.table.live : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Card className="mt-4">
@@ -134,31 +156,39 @@ export default async function StockTable({
         title={
           <span className="inline-flex items-center gap-2">
             <Flag market={market} />
-            {getMarket(market).name}
+            {t.markets[market]}
           </span>
         }
-        description={
-          matching.length === 0
-            ? `No ${noun} match`
-            : `${filtered ? `${matching.length} of ${ofType.length} ${noun} match` : `${ofType.length} ${noun}`}${totalPages > 1 ? ` · showing ${from + 1}–${from + visible.length}` : ''} · prices update live`
-        }
+        description={summary}
         action={
           <div className="flex flex-wrap items-center justify-end gap-2">
             {hasEtfs ? (
               <SegmentedControl
-                label="Listing type"
+                label={t.table.listingType}
                 size="sm"
                 segments={(['all', 'stock', 'etf'] as ListingType[]).map(
-                  (t) => ({
+                  (option) => ({
                     label:
-                      t === 'all' ? 'All' : t === 'stock' ? 'Stocks' : 'ETFs',
-                    href: overviewHref(params, { type: t, sector: undefined }),
-                    active: t === type,
+                      option === 'all'
+                        ? t.table.all
+                        : option === 'stock'
+                          ? t.table.stocks
+                          : t.table.etfs,
+                    href: overviewHref(params, {
+                      type: option,
+                      sector: undefined,
+                    }),
+                    active: option === type,
                   }),
                 )}
               />
             ) : null}
-            <SectorFilter sectors={sectors} />
+            <SectorFilter
+              sectors={sectors.map((value) => ({
+                value,
+                label: t.sectors[value] ?? value,
+              }))}
+            />
           </div>
         }
       />
@@ -168,61 +198,69 @@ export default async function StockTable({
           <MagnifyingGlassIcon className="size-8 text-subtle" aria-hidden />
           <p className="font-medium">
             {query
-              ? `Nothing matches “${query}”${sector ? ` in ${sector}` : ''}`
-              : `No ${noun} in ${sector ?? 'this market'}`}
+              ? fill(
+                  sectorName ? t.table.noMatchQueryIn : t.table.noMatchQuery,
+                  {
+                    query,
+                    sector: sectorName ?? '',
+                  },
+                )
+              : sectorName
+                ? fill(t.table.emptyIn, { sector: sectorName })
+                : t.table.emptyMarket}
           </p>
           <p className="text-sm text-muted">
-            Try another market, a ticker like {rows[0]?.instrument.symbol}, or a
-            company name.
+            {fill(t.table.tryAnother, {
+              symbol: isolate(rows[0]?.instrument.symbol ?? 'AAPL'),
+            })}
           </p>
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto px-2 pb-2">
           <table className="w-full border-separate border-spacing-0 text-sm">
             <caption className="sr-only">
-              {getMarket(market).name} listings with live prices, sortable by
-              column
+              {fill(t.table.caption, { market: t.markets[market] })}
             </caption>
-            <thead className="text-left text-xs text-muted">
+            <thead className="text-start text-xs text-muted">
               <tr>
-                <th scope="col" className="w-10 py-2.5 pl-2">
-                  <span className="sr-only">Watchlist</span>
+                <th scope="col" className="w-10 py-2.5 ps-2">
+                  <span className="sr-only">{t.table.watchlist}</span>
                 </th>
                 <SortHeader
-                  label="Name"
+                  label={t.table.name}
                   column="symbol"
                   current={{ sort, dir }}
                   params={params}
-                  className="pl-1"
+                  className="ps-1"
                 />
                 <th
                   scope="col"
                   className="hidden px-3 py-2.5 font-medium lg:table-cell"
                 >
-                  Sector
+                  {t.table.sector}
                 </th>
                 <th
                   scope="col"
                   className="hidden px-3 py-2.5 font-medium sm:table-cell"
                 >
-                  <span className="sr-only">Last 24 hours</span>
+                  <span className="sr-only">{t.table.last24h}</span>
                   <span aria-hidden>24h</span>
                 </th>
                 <SortHeader
-                  label="Price"
+                  label={t.table.price}
                   column="price"
                   current={{ sort, dir }}
                   params={params}
-                  align="right"
-                  className="pr-4 text-right sm:pr-3"
+                  align="end"
+                  className="pe-4 text-end sm:pe-3"
                 />
                 <SortHeader
-                  label="24h change"
+                  label={t.table.change}
                   column="change"
                   current={{ sort, dir }}
                   params={params}
-                  align="right"
-                  className="hidden pr-4 text-right sm:table-cell"
+                  align="end"
+                  className="hidden pe-4 text-end sm:table-cell"
                 />
               </tr>
             </thead>
@@ -230,15 +268,15 @@ export default async function StockTable({
               {visible.map(({ instrument, quote, sparkline }) => (
                 <tr
                   key={instrument.symbol}
-                  className="group relative transition-colors hover:bg-surface-raised/60 [&>td]:border-t [&>td]:border-border [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                  className="group relative transition-colors hover:bg-surface-raised/60 [&>td]:border-t [&>td]:border-border [&>td:first-child]:rounded-s-xl [&>td:last-child]:rounded-e-xl"
                 >
-                  <td className="py-3 pl-2">
+                  <td className="py-3 ps-2">
                     <StarButton
                       symbol={instrument.symbol}
                       starred={watchlist.includes(instrument.symbol)}
                     />
                   </td>
-                  <td className="py-3 pr-3 pl-1">
+                  <td className="py-3 ps-1 pe-3">
                     <div className="flex items-center gap-3">
                       <StockAvatar symbol={instrument.symbol} size="sm" />
                       <div className="min-w-0">
@@ -246,7 +284,7 @@ export default async function StockTable({
                           href={`/stocks/${instrument.symbol}`}
                           className="font-semibold after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus-ring"
                         >
-                          {instrument.symbol}
+                          <bdi>{instrument.symbol}</bdi>
                         </Link>
                         <p className="max-w-48 truncate text-xs text-muted">
                           {instrument.name}
@@ -255,12 +293,12 @@ export default async function StockTable({
                     </div>
                   </td>
                   <td className="hidden px-3 py-3 text-muted lg:table-cell">
-                    {instrument.sector}
+                    {t.sectors[instrument.sector] ?? instrument.sector}
                   </td>
                   <td className="hidden px-3 py-3 sm:table-cell">
                     <Sparkline points={sparkline} className="h-8 w-24" />
                   </td>
-                  <td className="py-3 pr-4 pl-3 text-right font-medium sm:pr-3">
+                  <td className="py-3 ps-3 pe-4 text-end font-medium sm:pe-3">
                     <LivePrice symbol={instrument.symbol} initial={quote} />
                     {/* On phones the change sits under the price instead of in its own column. */}
                     <div className="mt-1 flex justify-end sm:hidden">
@@ -271,7 +309,7 @@ export default async function StockTable({
                       />
                     </div>
                   </td>
-                  <td className="hidden py-3 pr-4 pl-3 text-right sm:table-cell">
+                  <td className="hidden py-3 ps-3 pe-4 text-end sm:table-cell">
                     <LiveChangeBadge
                       symbol={instrument.symbol}
                       initial={quote}

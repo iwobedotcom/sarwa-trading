@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getI18n } from '@/app/lib/i18n/server';
 import { Suspense } from 'react';
 import RecentlyViewed from '@/app/ui/activity/recently-viewed';
 import { MarketStats, Ticker } from '@/app/ui/markets/market-overview';
@@ -16,23 +17,22 @@ import {
   TickerSkeleton,
 } from '@/app/ui/skeletons';
 
-export const metadata: Metadata = {
-  title: 'Market overview',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t.overview.metaTitle };
+}
 
-export default function Page(props: PageProps<'/'>) {
+export default async function Page(props: PageProps<'/[lang]'>) {
+  const { t } = await getI18n();
   return (
     <>
-      <PageHeader
-        title="Market overview"
-        description="Live prices across six markets, updated every second."
-      >
+      <PageHeader title={t.overview.title} description={t.overview.description}>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Suspense fallback={<MarketPickerSkeleton />}>
             <MarketPicker searchParams={props.searchParams} />
           </Suspense>
           <Suspense fallback={<SearchSkeleton />}>
-            <Search placeholder="Search stocks…" />
+            <Search placeholder={t.search.pagePlaceholder} />
           </Suspense>
         </div>
       </PageHeader>

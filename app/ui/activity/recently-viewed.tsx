@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import Link from '@/app/ui/link';
 import { clearRecentlyViewed } from '@/app/lib/actions';
 import { fetchRecentlyViewed } from '@/app/lib/data';
+import { getI18n } from '@/app/lib/i18n/server';
 import ClearHistory from '@/app/ui/activity/clear-history';
 import HistorySync from '@/app/ui/activity/history-sync';
 import { Card, CardHeader } from '@/app/ui/card';
@@ -10,7 +11,10 @@ import StockAvatar from '@/app/ui/stock-avatar';
 
 /** The stocks this browser opened last, across every market. Hidden until there are some. */
 export default async function RecentlyViewed() {
-  const { rendered, rows } = await fetchRecentlyViewed();
+  const [{ rendered, rows }, { t }] = await Promise.all([
+    fetchRecentlyViewed(),
+    getI18n(),
+  ]);
 
   return (
     <>
@@ -18,12 +22,13 @@ export default async function RecentlyViewed() {
       {rows.length > 0 ? (
         <Card className="mt-4">
           <CardHeader
-            title="Recently viewed"
-            description="Across all markets, saved in this browser"
+            title={t.activity.recentlyViewed}
+            description={t.activity.recentDescription}
             action={
               <ClearHistory
                 action={clearRecentlyViewed}
-                label="Clear recently viewed"
+                label={t.activity.clearRecent}
+                text={t.activity.clear}
               />
             }
           />
@@ -38,7 +43,7 @@ export default async function RecentlyViewed() {
                     <StockAvatar symbol={instrument.symbol} size="sm" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 text-sm font-semibold">
-                        <span className="truncate">{instrument.symbol}</span>
+                        <bdi className="truncate">{instrument.symbol}</bdi>
                         <Flag
                           market={instrument.market}
                           className="h-2.5 w-[15px]"

@@ -5,7 +5,9 @@ import { StarIcon as StarSolid } from '@heroicons/react/24/solid';
 import clsx from 'clsx';
 import { useOptimistic, useState, useTransition } from 'react';
 import { setStarred } from '@/app/lib/actions';
+import { fill } from '@/app/lib/i18n/translate';
 import { announceWatchlistChange } from '@/app/lib/watchlist-sync';
+import { useI18n } from '@/app/ui/i18n-provider';
 
 /**
  * Stars or unstars a stock. The star flips immediately (optimistic); the Server Action
@@ -26,6 +28,7 @@ export default function StarButton({
   const [optimistic, setOptimistic] = useOptimistic(starred);
   const [, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   function toggle() {
     const next = !optimistic;
@@ -34,12 +37,12 @@ export default function StarButton({
       setOptimistic(next);
       const result = await setStarred(symbol, next);
       if (result.ok) announceWatchlistChange({ symbol, starred: next });
-      else setError(result.message);
+      else setError(t.watchlist[result.error]);
     });
   }
 
   const Icon = optimistic ? StarSolid : StarOutline;
-  const label = `Watch ${symbol}`;
+  const label = fill(t.watchlist.watch, { symbol });
 
   return (
     <>
@@ -48,7 +51,7 @@ export default function StarButton({
         onClick={toggle}
         aria-pressed={optimistic}
         aria-label={label}
-        title={optimistic ? 'Remove from watchlist' : 'Add to watchlist'}
+        title={optimistic ? t.watchlist.remove : t.watchlist.add}
         className={clsx(
           'relative z-10 inline-flex shrink-0 items-center justify-center transition-all active:scale-90',
           variant === 'icon'
@@ -71,7 +74,9 @@ export default function StarButton({
           )}
         />
         {variant === 'pill' ? (
-          <span aria-hidden>{optimistic ? 'Watching' : 'Watch'}</span>
+          <span aria-hidden>
+            {optimistic ? t.watchlist.watchingPill : t.watchlist.watchPill}
+          </span>
         ) : null}
       </button>
       {error ? (

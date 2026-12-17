@@ -5,7 +5,6 @@ import type {
   Signal,
 } from '@/app/lib/definitions';
 import { getCandles } from '@/app/lib/market/engine';
-import { formatCurrency, formatPercent } from '@/app/lib/utils';
 
 // Market signals: factual events derived from the same engine that drives prices and
 // charts, so they always agree with what's on screen. Facts are computed once on the
@@ -53,7 +52,6 @@ export function computeFacts(instrument: Instrument, now: number): MarketFacts {
 
 export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
   const { symbol, currency } = facts;
-  const money = (amount: number) => formatCurrency(amount, { currency });
   const price = quote.price;
   const signals: Signal[] = [];
   const add = (signal: Omit<Signal, 'id' | 'symbol'>) =>
@@ -63,16 +61,14 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     add({
       kind: 'range-high',
       direction: 'up',
-      title: 'At a 52-week high',
-      detail: `Trading above its previous 52-week high of ${money(facts.high52)}.`,
+      message: { key: 'high52', level: facts.high52, currency },
       strength: 90,
     });
   } else if (price >= facts.high30) {
     add({
       kind: 'range-high',
       direction: 'up',
-      title: 'At a 30-day high',
-      detail: `Trading above its previous 30-day high of ${money(facts.high30)}.`,
+      message: { key: 'high30', level: facts.high30, currency },
       strength: 60,
     });
   }
@@ -81,16 +77,14 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     add({
       kind: 'range-low',
       direction: 'down',
-      title: 'At a 52-week low',
-      detail: `Trading below its previous 52-week low of ${money(facts.low52)}.`,
+      message: { key: 'low52', level: facts.low52, currency },
       strength: 90,
     });
   } else if (price <= facts.low30) {
     add({
       kind: 'range-low',
       direction: 'down',
-      title: 'At a 30-day low',
-      detail: `Trading below its previous 30-day low of ${money(facts.low30)}.`,
+      message: { key: 'low30', level: facts.low30, currency },
       strength: 60,
     });
   }
@@ -100,8 +94,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     add({
       kind: 'big-move',
       direction: up ? 'up' : 'down',
-      title: `${up ? 'Up' : 'Down'} ${formatPercent(Math.abs(quote.changePercent)).replace('+', '')} in 24 hours`,
-      detail: `A larger move than usual for ${symbol} over the last day.`,
+      message: { key: 'move', percent: quote.changePercent },
       strength: 50 + Math.abs(quote.changePercent) * 5,
     });
   }
@@ -114,8 +107,12 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     add({
       kind: 'ma-cross',
       direction: crossedUp ? 'up' : 'down',
-      title: `Crossed ${crossedUp ? 'above' : 'below'} its 50-day average`,
-      detail: `The 50-day average closing price is ${money(facts.ma50)}.`,
+      message: {
+        key: 'cross',
+        above: crossedUp,
+        level: facts.ma50,
+        currency,
+      },
       strength: 55,
     });
   }
@@ -125,8 +122,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     add({
       kind: 'streak',
       direction: up ? 'up' : 'down',
-      title: `${up ? 'Up' : 'Down'} ${Math.abs(facts.streak)} days in a row`,
-      detail: `Each of the last ${Math.abs(facts.streak)} days closed ${up ? 'higher' : 'lower'} than the day before.`,
+      message: { key: 'streak', days: facts.streak },
       strength: 35 + Math.abs(facts.streak) * 3,
     });
   }
@@ -135,8 +131,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     add({
       kind: 'volume',
       direction: 'neutral',
-      title: `Heavy volume: ${facts.volumeRatio.toFixed(1)}× average`,
-      detail: 'Yesterday’s trading volume compared with the 20 days before it.',
+      message: { key: 'volume', ratio: facts.volumeRatio },
       strength: 30 + facts.volumeRatio * 5,
     });
   }

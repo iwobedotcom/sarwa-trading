@@ -86,7 +86,9 @@
   --shadow-card: var(--card-shadow);
   --shadow-frame: var(--frame-shadow);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans:
+    var(--font-geist-sans), var(--font-arabic, ui-sans-serif), ui-sans-serif,
+    system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
