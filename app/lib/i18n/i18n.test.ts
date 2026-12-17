@@ -8,6 +8,7 @@ import {
 import { ar } from '@/app/lib/i18n/dictionaries/ar';
 import { en } from '@/app/lib/i18n/dictionaries/en';
 import { fill, plural } from '@/app/lib/i18n/translate';
+import { canonicalPath } from '@/app/lib/routing';
 import { formatRelativeTime } from '@/app/lib/utils';
 
 describe('locale routing', () => {
@@ -37,6 +38,15 @@ describe('locale routing', () => {
     expect(pickLocale(undefined, 'fr-FR,en;q=0.5,ar;q=0.4')).toBe('en');
     expect(pickLocale(undefined, 'fr-FR,ar;q=0')).toBe('en');
     expect(pickLocale('xx', null)).toBe('en');
+  });
+});
+
+describe('canonicalPath', () => {
+  it('upper-cases tickers and leaves other paths alone', () => {
+    expect(canonicalPath('/stocks/emaar.ae')).toBe('/stocks/EMAAR.AE');
+    expect(canonicalPath('/stocks/AAPL')).toBe('/stocks/AAPL');
+    expect(canonicalPath('/watchlist')).toBe('/watchlist');
+    expect(canonicalPath('/')).toBe('/');
   });
 });
 

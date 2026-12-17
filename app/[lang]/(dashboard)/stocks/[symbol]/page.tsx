@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getI18n } from '@/app/lib/i18n/server';
 import { fill } from '@/app/lib/i18n/translate';
@@ -36,12 +36,10 @@ export async function generateMetadata(
 export default async function Page(
   props: PageProps<'/[lang]/stocks/[symbol]'>,
 ) {
-  const { symbol: raw, lang } = await props.params;
+  const { symbol: raw } = await props.params;
   const instrument = getInstrument(decodeURIComponent(raw));
+  // Lower-case tickers are redirected by the proxy, so only exact symbols reach here.
   if (!instrument) notFound();
-  // One canonical URL per stock: /stocks/aapl → /stocks/AAPL.
-  if (raw !== instrument.symbol)
-    permanentRedirect(`/${lang}/stocks/${instrument.symbol}`);
 
   const { symbol } = instrument;
   return (
