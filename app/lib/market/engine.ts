@@ -83,14 +83,23 @@ function valueNoise(seed: number, octave: number, x: number) {
 
 const roundPrice = (price: number) => Math.round(price * 100) / 100;
 
-/** Simulated price of `instrument` at epoch-millisecond `time`. */
-export function priceAt(instrument: Instrument, time: number) {
+/**
+ * Simulated price of `instrument` at epoch-millisecond `time`.
+ * `minPeriod` skips noise layers faster than it, for smooth overview lines whose
+ * sampling step would otherwise alias second-by-second jitter into zig-zags.
+ */
+export function priceAt(
+  instrument: Instrument,
+  time: number,
+  { minPeriod = 0 }: { minPeriod?: number } = {},
+) {
   const seed = seedOf(instrument.symbol);
   let logPrice =
     Math.log(instrument.basePrice) +
     (instrument.drift * (time - ANCHOR)) / YEAR;
 
   OCTAVES.forEach(({ period, scale }, k) => {
+    if (period < minPeriod) return;
     logPrice +=
       instrument.volatility * scale * valueNoise(seed, k, time / period);
   });
@@ -191,11 +200,19 @@ function simulatedVolume(
   return Math.round(perHour * (interval / HOUR) * activity * (0.6 + noise));
 }
 
-/** Evenly spaced prices over the last 24 hours, for list-row sparklines. */
+/**
+ * Evenly spaced prices over the last 24 hours, for list-row sparklines. Smoothed to the
+ * sampling step, except the end points, which are exact so the line agrees with the
+ * 24h change (same colour) and ends at the live price.
+ */
 export function getSparkline(instrument: Instrument, now: number, points = 48) {
   const end = alignToTick(now);
   const step = DAY / (points - 1);
   return Array.from({ length: points }, (_, i) =>
-    priceAt(instrument, alignToTick(end - DAY + i * step)),
+    i === 0 || i === points - 1
+      ? priceAt(instrument, i === 0 ? end - DAY : end)
+      : priceAt(instrument, alignToTick(end - DAY + i * step), {
+          minPeriod: step,
+        }),
   );
 }

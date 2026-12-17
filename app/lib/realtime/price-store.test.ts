@@ -124,6 +124,25 @@ describe('price store', () => {
     expect(store.getEntry('AAPL')).toBeUndefined();
   });
 
+  it('returns the same entries array for a group until one of its symbols changes', () => {
+    const { feed, emit } = createFakeFeed();
+    const store = createPriceStore(feed);
+    store.retain('AAPL');
+    store.retain('MSFT');
+    emit(quote('AAPL', 100, 1_000), quote('MSFT', 400, 1_000));
+
+    const first = store.getEntries(['AAPL', 'MSFT']);
+    expect(store.getEntries(['AAPL', 'MSFT'])).toBe(first);
+
+    emit(quote('KO', 60, 2_000)); // unrelated symbol
+    expect(store.getEntries(['AAPL', 'MSFT'])).toBe(first);
+
+    emit(quote('MSFT', 401, 2_000));
+    const second = store.getEntries(['AAPL', 'MSFT']);
+    expect(second).not.toBe(first);
+    expect(second[1]?.quote.price).toBe(401);
+  });
+
   it('tracks connection status and notifies status listeners on change only', () => {
     const { feed, setStatus } = createFakeFeed();
     const store = createPriceStore(feed);

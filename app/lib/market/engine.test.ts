@@ -132,4 +132,12 @@ describe('getSparkline', () => {
     expect(points).toHaveLength(32);
     expect(points.at(-1)).toBe(quoteAt(aapl, NOW).price);
   });
+
+  it('agrees with the 24h change for every instrument, so its colour matches', () => {
+    for (const instrument of instruments) {
+      const points = getSparkline(instrument, NOW);
+      const quote = quoteAt(instrument, NOW);
+      expect(points[0]).toBeCloseTo(quote.price - quote.change, 2);
+    }
+  });
 });

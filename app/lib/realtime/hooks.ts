@@ -36,9 +36,45 @@ export function useQuote(
     () => undefined,
   );
 
-  if (live && (!initial || live.quote.timestamp >= initial.timestamp))
+  return newest(live, initial);
+}
+
+function newest(live: PriceEntry | undefined, initial: Quote | undefined) {
+  if (live && (!initial || live.quote.timestamp >= initial.timestamp)) {
     return live;
-  return initial ? { quote: initial, direction: 'flat' } : undefined;
+  }
+  return initial ? { quote: initial, direction: 'flat' as const } : undefined;
+}
+
+const EMPTY: readonly (PriceEntry | undefined)[] = [];
+
+/**
+ * Live quotes for several symbols (for aggregates such as market breadth or the ticker).
+ * Pass a stable `initial` array of server-rendered quotes; the result follows its order.
+ */
+export function useQuotes(initial: readonly Quote[]): Quote[] {
+  const symbols = initial.map((quote) => quote.symbol);
+  const key = symbols.join(',');
+
+  useEffect(() => {
+    const releases = key.split(',').map((symbol) => getStore().retain(symbol));
+    return () => releases.forEach((release) => release());
+  }, [key]);
+
+  const live = useSyncExternalStore(
+    typeof window === 'undefined'
+      ? noop
+      : (listener) => {
+          const unsubscribes = key
+            .split(',')
+            .map((symbol) => getStore().subscribeSymbol(symbol, listener));
+          return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+        },
+    () => getStore().getEntries(symbols),
+    () => EMPTY,
+  );
+
+  return initial.map((quote, i) => newest(live[i], quote)!.quote);
 }
 
 export function useConnectionStatus(): ConnectionStatus {

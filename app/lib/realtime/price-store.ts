@@ -29,6 +29,7 @@ export function createPriceStore(
   const statusListeners = new Set<Listener>();
   const refCounts = new Map<string, number>();
   const pendingRelease = new Map<string, ReturnType<typeof setTimeout>>();
+  const groupSnapshots = new Map<string, (PriceEntry | undefined)[]>();
   let status: ConnectionStatus = 'connecting';
   let started = false;
 
@@ -110,6 +111,20 @@ export function createPriceStore(
 
     getEntry(symbol: string): PriceEntry | undefined {
       return entries.get(symbol);
+    },
+
+    /** Entries for several symbols. Returns the same array until one of them changes. */
+    getEntries(
+      symbols: readonly string[],
+    ): readonly (PriceEntry | undefined)[] {
+      const key = symbols.join(',');
+      const next = symbols.map((symbol) => entries.get(symbol));
+      const previous = groupSnapshots.get(key);
+      if (previous && previous.every((entry, i) => entry === next[i])) {
+        return previous;
+      }
+      groupSnapshots.set(key, next);
+      return next;
     },
 
     subscribeStatus(listener: Listener) {
