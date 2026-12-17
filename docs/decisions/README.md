@@ -15,3 +15,4 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0009](0009-deterministic-price-engine.md)           | A deterministic, stateless price engine                     |
 | [0010](0010-server-snapshot-then-live.md)            | Render a server snapshot, then hand over to the live feed   |
 | [0011](0011-lightweight-charts-for-price-history.md) | Use TradingView Lightweight Charts for price history        |
+| [0012](0012-security-headers.md)                     | Static security headers, keeping Partial Prerendering       |
