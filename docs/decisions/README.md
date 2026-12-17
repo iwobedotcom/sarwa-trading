@@ -13,3 +13,4 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0007](0007-theming-with-css-variable-tokens.md) | Theming with CSS-variable tokens and next-themes            |
 | [0008](0008-stocks-now-crypto-ready.md)          | Ship stocks now; keep the model ready for crypto            |
 | [0009](0009-deterministic-price-engine.md)       | A deterministic, stateless price engine                     |
+| [0010](0010-server-snapshot-then-live.md)        | Render a server snapshot, then hand over to the live feed   |

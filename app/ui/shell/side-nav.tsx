@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import NavLinks from '@/app/ui/shell/nav-links';
 import SarwaLogo from '@/app/ui/sarwa-logo';
+import FeedStatusCard from '@/app/ui/shell/feed-status-card';
+import NavLinks from '@/app/ui/shell/nav-links';
 
 export default function SideNav() {
   return (
@@ -20,6 +21,9 @@ export default function SideNav() {
           <NavLinks />
         </div>
       </nav>
+      <div className="mt-auto hidden md:block">
+        <FeedStatusCard />
+      </div>
     </div>
   );
 }

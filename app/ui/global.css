@@ -92,6 +92,7 @@
   --animate-flash-up: flash-up 900ms ease-out;
   --animate-flash-down: flash-down 900ms ease-out;
   --animate-shimmer: shimmer 1.6s infinite;
+  --animate-marquee: marquee 70s linear infinite;
 
   @keyframes flash-up {
     from {
@@ -106,6 +107,12 @@
   @keyframes shimmer {
     100% {
       transform: translateX(100%);
+    }
+  }
+  /* The ticker renders its items twice; moving by half its width loops seamlessly. */
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
     }
   }
 }

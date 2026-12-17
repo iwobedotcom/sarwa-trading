@@ -1,20 +1,40 @@
-import PageHeader from '@/app/ui/page-header';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { MarketStats, Ticker } from '@/app/ui/markets/market-overview';
+import StockTable from '@/app/ui/markets/stock-table';
+import PageHeader from '@/app/ui/page-header';
+import Search from '@/app/ui/search';
+import {
+  MarketStatsSkeleton,
+  SearchSkeleton,
+  StockTableSkeleton,
+  TickerSkeleton,
+} from '@/app/ui/skeletons';
 
 export const metadata: Metadata = {
   title: 'Market overview',
 };
 
-export default function Page() {
+export default function Page(props: PageProps<'/'>) {
   return (
     <>
       <PageHeader
         title="Market overview"
-        description="Live prices across the market, updated in real time."
-      />
-      <section className="rounded-2xl border border-border surface-card p-6 text-sm text-muted">
-        The live stock list lands here in step 5.
-      </section>
+        description="Live prices across the market, updated every second."
+      >
+        <Suspense fallback={<SearchSkeleton />}>
+          <Search placeholder="Search stocks…" />
+        </Suspense>
+      </PageHeader>
+      <Suspense fallback={<TickerSkeleton />}>
+        <Ticker />
+      </Suspense>
+      <Suspense fallback={<MarketStatsSkeleton />}>
+        <MarketStats />
+      </Suspense>
+      <Suspense fallback={<StockTableSkeleton />}>
+        <StockTable searchParams={props.searchParams} />
+      </Suspense>
     </>
   );
 }
