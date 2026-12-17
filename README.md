@@ -7,12 +7,11 @@ A mini trading app: a live stock list with prices pushed over a WebSocket, a det
 > The feed server runs on a free Render instance that sleeps when idle. If it's asleep, the app computes prices in your browser with the same engine within about 4 seconds, and switches to the socket when the server wakes, usually within a minute. Hover the **LIVE** badge or read the sidebar card to see which source is live. ([Why](docs/decisions/0019-fallback-to-the-browser-engine.md))
 
 ![Market overview in dark mode, prices ticking live](docs/screenshots/market-overview-dark.gif)
+![Market overview in light mode, prices ticking live](docs/screenshots/market-overview-light.gif)
 
 | Stock detail                                        | Arabic, right to left                                   | Watchlist and activity                            |
 | --------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- |
 | ![Stock detail for AAPL](docs/screenshots/AAPL.png) | ![Stock detail in Arabic](docs/screenshots/AAPL-ar.png) | ![Watchlist page](docs/screenshots/watchlist.png) |
-
-Light mode: [market overview](docs/screenshots/market-overview-light.gif).
 
 ## Contents
 
