@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently --kill-others --names web,feed --prefix-colors blue,magenta \"next dev\" \"pnpm feed:dev\"",
+    "dev:web": "next dev",
+    "feed": "tsx server/index.ts",
+    "feed:dev": "tsx watch server/index.ts",
     "build": "next build",
-    "start": "next start",
+    "start": "concurrently --kill-others --names web,feed --prefix-colors blue,magenta \"next start\" \"pnpm feed\"",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm lint && pnpm typecheck && pnpm format:check"
+    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
@@ -18,7 +23,9 @@
     "next": "16.5.3",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -26,13 +33,17 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "^8.18.2",
     "babel-plugin-react-compiler": "1.0.0",
+    "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"

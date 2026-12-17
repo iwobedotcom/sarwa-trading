@@ -11,3 +11,5 @@ Short notes recording the choices made while building Sarwa Trading and the reas
 | [0005](0005-watchlist-in-a-cookie.md)            | Store the watchlist in a cookie via a Server Action         |
 | [0006](0006-ai-workflow-setup.md)                | Commit the AI workflow (CLAUDE.md, skills, hooks)           |
 | [0007](0007-theming-with-css-variable-tokens.md) | Theming with CSS-variable tokens and next-themes            |
+| [0008](0008-stocks-now-crypto-ready.md)          | Ship stocks now; keep the model ready for crypto            |
+| [0009](0009-deterministic-price-engine.md)       | A deterministic, stateless price engine                     |
