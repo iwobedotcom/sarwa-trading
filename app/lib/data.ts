@@ -184,6 +184,9 @@ export type ActivityItem = ActivityEvent & { name: string };
 
 /** Views and watchlist changes as one timeline, newest first. */
 export async function fetchActivity(limit = 10) {
+  // Relative times use the request's clock, so this can't run during prerendering
+  // (cookies alone don't prevent that with partial prefetching).
+  await io();
   const store = await cookies();
   const views = parseViews(store.get(RECENT_VIEWS_COOKIE)?.value);
   const events = mergeActivity(
