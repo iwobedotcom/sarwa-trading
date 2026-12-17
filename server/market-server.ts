@@ -45,7 +45,7 @@ export type MarketServerLimits = {
 
 export const DEFAULT_LIMITS: MarketServerLimits = {
   maxClients: 1_000,
-  maxSymbolsPerClient: 50,
+  maxSymbolsPerClient: 250,
   maxMessagesPerWindow: 30,
   rateWindowMs: 10_000,
   slowClientBytes: 64 * 1024,

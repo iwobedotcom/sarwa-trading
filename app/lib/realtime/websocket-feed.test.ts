@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ConnectionStatus, Quote } from '@/app/lib/definitions';
+import { instruments } from '@/app/lib/market/instruments';
 import type { PriceFeed } from '@/app/lib/realtime/price-feed';
 import { createWebSocketFeed } from '@/app/lib/realtime/websocket-feed';
 import { startMarketServer, type MarketServer } from '@/server/market-server';
@@ -70,5 +71,43 @@ describe('websocket feed', () => {
     await server.close();
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(statuses).toEqual(['connecting', 'live']);
+  });
+
+  it('batches many single subscriptions into a few messages', async () => {
+    server = await startMarketServer({ port: 0 });
+    const { feed } = startFeed(`ws://localhost:${server.port}`);
+    const symbols = instruments.slice(0, 120).map((i) => i.symbol);
+    // As a page mounting 120 live prices would: one call per symbol.
+    symbols.forEach((symbol) => feed.subscribe([symbol]));
+
+    await vi.waitFor(() => expect(server!.health().subscriptions).toBe(120));
+    // One message per symbol would have tripped the rate limit (30 per 10 s).
+    expect(server.health().droppedClients).toBe(0);
+  });
+
+  it('re-subscribes more symbols than fit in one message after a reconnect', async () => {
+    server = await startMarketServer({ port: 0 });
+    const port = server.port;
+    const { feed, statuses } = startFeed(`ws://localhost:${port}`);
+    feed.subscribe(instruments.slice(0, 120).map((i) => i.symbol));
+    await vi.waitFor(() => expect(server!.health().subscriptions).toBe(120));
+
+    await server.close();
+    await vi.waitFor(() => expect(statuses).toContain('reconnecting'));
+    server = await startMarketServer({ port });
+    await vi.waitFor(() => expect(server!.health().subscriptions).toBe(120), {
+      timeout: 3_000,
+    });
+  });
+
+  it('cancels a subscribe and unsubscribe that happen within one batch', async () => {
+    server = await startMarketServer({ port: 0 });
+    const { feed, statuses } = startFeed(`ws://localhost:${server.port}`);
+    await vi.waitFor(() => expect(statuses.at(-1)).toBe('live'));
+    feed.subscribe(['AAPL', 'MSFT']);
+    feed.unsubscribe(['MSFT']);
+    await vi.waitFor(() => expect(server!.health().subscriptions).toBe(1));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(server.health().subscriptions).toBe(1);
   });
 });

@@ -1,10 +1,16 @@
-import type { ClientMessage, ServerMessage } from '@/app/lib/realtime/protocol';
+import {
+  MAX_SYMBOLS_PER_MESSAGE,
+  type ClientMessage,
+  type ServerMessage,
+} from '@/app/lib/realtime/protocol';
 import type { FeedHandlers, PriceFeed } from '@/app/lib/realtime/price-feed';
 
 type Options = {
   /** First reconnect delay; doubles on each failure up to `maxDelay`. */
   baseDelay?: number;
   maxDelay?: number;
+  /** How long subscription changes are collected before being sent together. */
+  batchWindow?: number;
 };
 
 function isServerMessage(value: unknown): value is ServerMessage {
@@ -25,7 +31,7 @@ function isServerMessage(value: unknown): value is ServerMessage {
  */
 export function createWebSocketFeed(
   url: string,
-  { baseDelay = 500, maxDelay = 15_000 }: Options = {},
+  { baseDelay = 500, maxDelay = 15_000, batchWindow = 25 }: Options = {},
 ): PriceFeed {
   const symbols = new Set<string>();
   let handlers: FeedHandlers | null = null;
@@ -43,6 +49,31 @@ export function createWebSocketFeed(
     }
   };
 
+  /** The protocol caps symbols per message, so large sets go out in chunks. */
+  const sendChunked = (type: ClientMessage['type'], list: string[]) => {
+    for (let i = 0; i < list.length; i += MAX_SYMBOLS_PER_MESSAGE) {
+      send({ type, symbols: list.slice(i, i + MAX_SYMBOLS_PER_MESSAGE) });
+    }
+  };
+
+  // Changes are batched briefly: a page mounting (or leaving) dozens of live prices would
+  // otherwise send one message per symbol and trip the server's rate limit.
+  const pendingSubscribe = new Set<string>();
+  const pendingUnsubscribe = new Set<string>();
+  let flushTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function flush() {
+    flushTimer = undefined;
+    sendChunked('unsubscribe', [...pendingUnsubscribe]);
+    sendChunked('subscribe', [...pendingSubscribe]);
+    pendingUnsubscribe.clear();
+    pendingSubscribe.clear();
+  }
+
+  const scheduleFlush = () => {
+    flushTimer ??= setTimeout(flush, batchWindow);
+  };
+
   function open() {
     clearTimeout(retryTimer);
     handlers?.onStatus(attempt === 0 ? 'connecting' : 'reconnecting');
@@ -53,7 +84,12 @@ export function createWebSocketFeed(
     ws.onopen = () => {
       attempt = 0;
       handlers?.onStatus('live');
-      if (symbols.size > 0) send({ type: 'subscribe', symbols: [...symbols] });
+      // Everything is (re)subscribed here, so nothing queued is still needed.
+      clearTimeout(flushTimer);
+      flushTimer = undefined;
+      pendingSubscribe.clear();
+      pendingUnsubscribe.clear();
+      sendChunked('subscribe', [...symbols]);
     };
 
     ws.onmessage = (event) => {
@@ -116,6 +152,8 @@ export function createWebSocketFeed(
     stop() {
       stopped = true;
       clearTimeout(retryTimer);
+      clearTimeout(flushTimer);
+      flushTimer = undefined;
       if (typeof window !== 'undefined') {
         window.removeEventListener('online', handleOnline);
         window.removeEventListener('offline', handleOffline);
@@ -127,15 +165,21 @@ export function createWebSocketFeed(
     },
 
     subscribe(requested) {
-      const fresh = requested.filter((symbol) => !symbols.has(symbol));
-      if (fresh.length === 0) return;
-      fresh.forEach((symbol) => symbols.add(symbol));
-      send({ type: 'subscribe', symbols: fresh });
+      for (const symbol of requested) {
+        if (symbols.has(symbol)) continue;
+        symbols.add(symbol);
+        // Re-subscribing before an unsubscribe went out simply cancels it.
+        if (!pendingUnsubscribe.delete(symbol)) pendingSubscribe.add(symbol);
+      }
+      scheduleFlush();
     },
 
     unsubscribe(requested) {
-      const known = requested.filter((symbol) => symbols.delete(symbol));
-      if (known.length > 0) send({ type: 'unsubscribe', symbols: known });
+      for (const symbol of requested) {
+        if (!symbols.delete(symbol)) continue;
+        if (!pendingSubscribe.delete(symbol)) pendingUnsubscribe.add(symbol);
+      }
+      scheduleFlush();
     },
   };
 }
