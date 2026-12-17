@@ -18,7 +18,7 @@ export default async function SideNav() {
         <SarwaLogo />
       </Link>
       <nav aria-label={t.nav.main} className="flex flex-col gap-2">
-        <p className="hidden px-3 text-[11px] font-medium tracking-[0.14em] text-subtle uppercase md:block">
+        <p className="hidden px-3 text-[11px] font-medium tracking-[0.14em] text-muted uppercase md:block">
           {t.nav.section}
         </p>
         <div className="flex gap-1 md:flex-col">

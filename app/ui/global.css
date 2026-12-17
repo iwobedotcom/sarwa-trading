@@ -21,6 +21,8 @@
   --muted: #62626f;
   --subtle: #9696a3;
   --accent: #5145ee;
+  /* Filled accent buttons: dark enough for white text (WCAG AA). */
+  --accent-solid: #5145ee;
   --accent-foreground: #ffffff;
   --positive: #0d9a57;
   --negative: #df2f3c;
@@ -48,6 +50,7 @@
   --muted: #8d8d98;
   --subtle: #5c5c67;
   --accent: #7d75ff;
+  --accent-solid: #655cf5;
   --accent-foreground: #ffffff;
   --positive: #2fc77c;
   --negative: #f4535d;
@@ -76,6 +79,7 @@
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
   --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
   --color-accent-foreground: var(--accent-foreground);
   --color-positive: var(--positive);
   --color-negative: var(--negative);

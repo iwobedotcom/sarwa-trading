@@ -73,7 +73,7 @@ async function EmptyWatchlist() {
         <p className="max-w-sm text-sm text-muted">{t.watchlist.emptyBody}</p>
         <Link
           href="/"
-          className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
+          className="mt-3 rounded-lg bg-accent-solid px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
         >
           {t.watchlist.browse}
         </Link>
