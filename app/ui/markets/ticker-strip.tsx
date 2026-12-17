@@ -4,7 +4,8 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import type { Quote } from '@/app/lib/definitions';
 import { useQuotes } from '@/app/lib/realtime/hooks';
-import { directionOf, formatCurrency, formatPercent } from '@/app/lib/utils';
+import { formatPrice } from '@/app/lib/market/format';
+import { directionOf, formatPercent } from '@/app/lib/utils';
 
 function TickerItems({ quotes }: { quotes: Quote[] }) {
   return quotes.map((quote) => {
@@ -17,7 +18,7 @@ function TickerItems({ quotes }: { quotes: Quote[] }) {
         >
           <span className="font-semibold">{quote.symbol}</span>
           <span className="text-muted tabular-nums">
-            {formatCurrency(quote.price)}
+            {formatPrice(quote.symbol, quote.price)}
           </span>
           <span
             className={clsx('font-medium tabular-nums', {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { Quote } from '@/app/lib/definitions';
 import { useQuotes } from '@/app/lib/realtime/hooks';
-import { formatCurrency } from '@/app/lib/utils';
+import { formatPrice } from '@/app/lib/market/format';
 import { Card, Eyebrow } from '@/app/ui/card';
 import ChangeBadge from '@/app/ui/change-badge';
 
@@ -36,7 +36,9 @@ function Mover({ quote, label }: { quote: Quote; label: string }) {
       footer={
         <>
           <ChangeBadge percent={quote.changePercent} size="sm" />
-          <span className="tabular-nums">{formatCurrency(quote.price)}</span>
+          <span className="tabular-nums">
+            {formatPrice(quote.symbol, quote.price)}
+          </span>
         </>
       }
     >

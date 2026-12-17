@@ -3,7 +3,7 @@
 import clsx from 'clsx';
 import type { Quote } from '@/app/lib/definitions';
 import { useQuote } from '@/app/lib/realtime/hooks';
-import { formatCurrency } from '@/app/lib/utils';
+import { formatPrice } from '@/app/lib/market/format';
 import ChangeBadge from '@/app/ui/change-badge';
 
 /** Live price that flashes green/red on each move. */
@@ -37,7 +37,7 @@ export function LivePrice({
         className,
       )}
     >
-      {formatCurrency(quote.price)}
+      {formatPrice(symbol, quote.price)}
     </span>
   );
 }

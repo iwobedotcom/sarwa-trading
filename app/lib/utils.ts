@@ -1,35 +1,50 @@
 import {
   CHART_TYPES,
+  CURRENCY_DECIMALS,
   RANGES,
   type ChartType,
+  type Currency,
   type Range,
 } from '@/app/lib/definitions';
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
-function currencyFormatter(currency: string, compact: boolean) {
+function currencyFormatter(currency: Currency, compact: boolean) {
   const key = `${currency}:${compact}`;
   let formatter = currencyFormatters.get(key);
   if (!formatter) {
+    const decimals = CURRENCY_DECIMALS[currency];
+    // GBX (pence) isn't an ISO currency: it's formatted as a plain number plus "p".
     formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
+      ...(currency === 'GBX'
+        ? {}
+        : { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }),
       ...(compact
         ? { notation: 'compact', maximumFractionDigits: 2 }
-        : { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        : { minimumFractionDigits: decimals, maximumFractionDigits: decimals }),
     });
     currencyFormatters.set(key, formatter);
   }
   return formatter;
 }
 
+/** `$231.40`, `AED 14.52`, `₹1,291.50`, `¥2,801.5`, or `2,604.50p` for London. */
 export const formatCurrency = (
   amount: number,
-  { currency = 'USD', compact = false } = {},
-) => currencyFormatter(currency, compact).format(amount);
+  {
+    currency = 'USD',
+    compact = false,
+  }: { currency?: Currency; compact?: boolean } = {},
+) => {
+  const formatted = currencyFormatter(currency, compact).format(amount);
+  return currency === 'GBX' ? `${formatted}p` : formatted;
+};
 
 /** `+$12.30` / `-$4.10`, so a change always shows its direction. */
-export const formatSignedCurrency = (amount: number, currency = 'USD') => {
+export const formatSignedCurrency = (
+  amount: number,
+  currency: Currency = 'USD',
+) => {
   const sign = amount > 0 ? '+' : amount < 0 ? '-' : '';
   return `${sign}${formatCurrency(Math.abs(amount), { currency })}`;
 };

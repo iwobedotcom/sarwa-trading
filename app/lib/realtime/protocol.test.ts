@@ -19,7 +19,7 @@ describe('clientMessageSchema', () => {
     ['an unknown type', { type: 'trade', symbols: ['AAPL'] }],
     ['no symbols', { type: 'subscribe', symbols: [] }],
     ['a non-string symbol', { type: 'subscribe', symbols: [42] }],
-    ['an over-long symbol', { type: 'subscribe', symbols: ['X'.repeat(13)] }],
+    ['an over-long symbol', { type: 'subscribe', symbols: ['X'.repeat(21)] }],
     [
       'too many symbols',
       {

@@ -8,6 +8,7 @@ const NOW = Date.UTC(2026, 11, 17, 12);
 
 const facts: MarketFacts = {
   symbol: 'TEST',
+  currency: 'USD',
   high30: 110,
   low30: 90,
   high52: 120,

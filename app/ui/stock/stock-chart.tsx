@@ -21,14 +21,9 @@ import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 import type { Candle, ChartType, Quote, Range } from '@/app/lib/definitions';
 import { RANGE_CONFIG } from '@/app/lib/market/engine';
+import { formatPrice, formatSignedPrice } from '@/app/lib/market/format';
 import { useQuote } from '@/app/lib/realtime/hooks';
-import {
-  directionOf,
-  formatCurrency,
-  formatPercent,
-  formatSignedCurrency,
-  RANGE_LABELS,
-} from '@/app/lib/utils';
+import { directionOf, formatPercent, RANGE_LABELS } from '@/app/lib/utils';
 import { LivePrice } from '@/app/ui/live-price';
 import { readChartTheme } from '@/app/ui/stock/chart-theme';
 
@@ -164,7 +159,7 @@ export default function StockChart({
         },
       },
       localization: {
-        priceFormatter: (price: number) => formatCurrency(price),
+        priceFormatter: (price: number) => formatPrice(symbol, price),
         timeFormatter: (time: Time) =>
           formatHoverTime(fromChartTime(time), range),
       },
@@ -326,7 +321,7 @@ export default function StockChart({
         <div className="min-w-0">
           <p className="text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums md:text-[48px]">
             {hover ? (
-              formatCurrency(hover.close)
+              formatPrice(symbol, hover.close)
             ) : (
               <LivePrice symbol={symbol} initial={initialQuote} />
             )}
@@ -339,7 +334,8 @@ export default function StockChart({
                 'text-muted': direction === 'flat',
               })}
             >
-              {formatSignedCurrency(change)} ({formatPercent(changePercent)})
+              {formatSignedPrice(symbol, change)} (
+              {formatPercent(changePercent)})
             </span>
             <span className="text-muted">
               {hover ? formatHoverTime(hover.time, range) : RANGE_LABELS[range]}
@@ -351,7 +347,7 @@ export default function StockChart({
                 <div key={key} className="flex gap-1">
                   <dt className="uppercase">{key[0]}</dt>
                   <dd className="text-foreground">
-                    {formatCurrency(hover[key])}
+                    {formatPrice(symbol, hover[key])}
                   </dd>
                 </div>
               ))}
@@ -364,7 +360,7 @@ export default function StockChart({
       <div
         ref={containerRef}
         role="img"
-        aria-label={`${symbol} ${chartType} chart, ${RANGE_LABELS[range].toLowerCase()}: from ${formatCurrency(periodStart)} to ${formatCurrency(candles.at(-1)?.close ?? periodStart)}.`}
+        aria-label={`${symbol} ${chartType} chart, ${RANGE_LABELS[range].toLowerCase()}: from ${formatPrice(symbol, periodStart)} to ${formatPrice(symbol, candles.at(-1)?.close ?? periodStart)}.`}
         className="mt-4 h-[340px] w-full transition-opacity md:h-[420px] stale:opacity-60"
       />
     </>

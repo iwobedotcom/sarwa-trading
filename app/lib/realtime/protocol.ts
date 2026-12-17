@@ -7,7 +7,7 @@ import type { Quote } from '@/app/lib/definitions';
 export const MAX_SYMBOLS_PER_MESSAGE = 50;
 
 const symbols = z
-  .array(z.string().trim().toUpperCase().min(1).max(12))
+  .array(z.string().trim().toUpperCase().min(1).max(20))
   .min(1)
   .max(MAX_SYMBOLS_PER_MESSAGE);
 

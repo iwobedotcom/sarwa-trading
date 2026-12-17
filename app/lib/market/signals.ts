@@ -37,6 +37,7 @@ export function computeFacts(instrument: Instrument, now: number): MarketFacts {
 
   return {
     symbol: instrument.symbol,
+    currency: instrument.currency,
     high30: Math.max(...last30.map((d) => d.high)),
     low30: Math.min(...last30.map((d) => d.low)),
     high52: Math.max(...days.map((d) => d.high)),
@@ -49,7 +50,8 @@ export function computeFacts(instrument: Instrument, now: number): MarketFacts {
 }
 
 export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
-  const { symbol } = facts;
+  const { symbol, currency } = facts;
+  const money = (amount: number) => formatCurrency(amount, { currency });
   const price = quote.price;
   const signals: Signal[] = [];
   const add = (signal: Omit<Signal, 'id' | 'symbol'>) =>
@@ -60,7 +62,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
       kind: 'range-high',
       direction: 'up',
       title: 'At a 52-week high',
-      detail: `Trading above its previous 52-week high of ${formatCurrency(facts.high52)}.`,
+      detail: `Trading above its previous 52-week high of ${money(facts.high52)}.`,
       strength: 90,
     });
   } else if (price >= facts.high30) {
@@ -68,7 +70,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
       kind: 'range-high',
       direction: 'up',
       title: 'At a 30-day high',
-      detail: `Trading above its previous 30-day high of ${formatCurrency(facts.high30)}.`,
+      detail: `Trading above its previous 30-day high of ${money(facts.high30)}.`,
       strength: 60,
     });
   }
@@ -78,7 +80,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
       kind: 'range-low',
       direction: 'down',
       title: 'At a 52-week low',
-      detail: `Trading below its previous 52-week low of ${formatCurrency(facts.low52)}.`,
+      detail: `Trading below its previous 52-week low of ${money(facts.low52)}.`,
       strength: 90,
     });
   } else if (price <= facts.low30) {
@@ -86,7 +88,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
       kind: 'range-low',
       direction: 'down',
       title: 'At a 30-day low',
-      detail: `Trading below its previous 30-day low of ${formatCurrency(facts.low30)}.`,
+      detail: `Trading below its previous 30-day low of ${money(facts.low30)}.`,
       strength: 60,
     });
   }
@@ -109,7 +111,7 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
       kind: 'ma-cross',
       direction: crossedUp ? 'up' : 'down',
       title: `Crossed ${crossedUp ? 'above' : 'below'} its 50-day average`,
-      detail: `The 50-day average closing price is ${formatCurrency(facts.ma50)}.`,
+      detail: `The 50-day average closing price is ${money(facts.ma50)}.`,
       strength: 55,
     });
   }

@@ -1,7 +1,34 @@
 // Shared types for market data, realtime feeds and the UI.
 
-/** Stocks ship today; crypto is a planned extension (see docs/decisions/0008). */
-export type AssetClass = 'stock' | 'crypto';
+/** Stocks and ETFs ship today; crypto is a planned extension (see docs/decisions/0008). */
+export type AssetClass = 'stock' | 'etf' | 'crypto';
+
+export const MARKET_IDS = ['us', 'ae', 'sa', 'in', 'gb', 'jp'] as const;
+export type MarketId = (typeof MARKET_IDS)[number];
+
+/** ISO 4217 codes, plus GBX: London quotes most shares in pence. */
+export type Currency = 'USD' | 'AED' | 'SAR' | 'INR' | 'GBX' | 'JPY';
+
+/** Decimal places prices are quoted in (Tokyo's large caps tick in 0.1 yen). */
+export const CURRENCY_DECIMALS: Record<Currency, number> = {
+  USD: 2,
+  AED: 2,
+  SAR: 2,
+  INR: 2,
+  GBX: 2,
+  JPY: 1,
+};
+
+export type Market = {
+  id: MarketId;
+  name: string;
+  /** Short label for compact controls. */
+  shortName: string;
+  currency: Currency;
+  /** IANA zone, for showing local exchange time. */
+  timeZone: string;
+  exchanges: readonly string[];
+};
 
 export type Instrument = {
   symbol: string;
@@ -9,7 +36,8 @@ export type Instrument = {
   exchange: string;
   sector: string;
   assetClass: AssetClass;
-  currency: 'USD';
+  market: MarketId;
+  currency: Currency;
   /** Long-run price level the simulation is anchored to. */
   basePrice: number;
   /** Annualised volatility, e.g. 0.25 means 25%. */
@@ -51,6 +79,7 @@ export type ChartType = (typeof CHART_TYPES)[number];
 /** Per-stock statistics from completed days, the input for market signals. */
 export type MarketFacts = {
   symbol: string;
+  currency: Currency;
   high30: number;
   low30: number;
   high52: number;

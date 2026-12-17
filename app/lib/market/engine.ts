@@ -1,4 +1,10 @@
-import type { Candle, Instrument, Quote, Range } from '@/app/lib/definitions';
+import {
+  CURRENCY_DECIMALS,
+  type Candle,
+  type Instrument,
+  type Quote,
+  type Range,
+} from '@/app/lib/definitions';
 
 /*
  * Deterministic price engine.
@@ -81,7 +87,11 @@ function valueNoise(seed: number, octave: number, x: number) {
   return a + (b - a) * smooth;
 }
 
-const roundPrice = (price: number) => Math.round(price * 100) / 100;
+/** Rounds to the instrument's quote precision (whole cents, or tenths of a yen). */
+function roundPrice(instrument: Instrument, price: number) {
+  const factor = 10 ** CURRENCY_DECIMALS[instrument.currency];
+  return Math.round(price * factor) / factor;
+}
 
 /**
  * Simulated price of `instrument` at epoch-millisecond `time`.
@@ -104,7 +114,7 @@ export function priceAt(
       instrument.volatility * scale * valueNoise(seed, k, time / period);
   });
 
-  return roundPrice(Math.exp(logPrice));
+  return roundPrice(instrument, Math.exp(logPrice));
 }
 
 export const alignToTick = (time: number) =>
@@ -121,7 +131,7 @@ export function quoteAt(instrument: Instrument, time: number): Quote {
   const timestamp = alignToTick(time);
   const price = priceAt(instrument, timestamp);
   const previous = priceAt(instrument, timestamp - DAY);
-  const change = roundPrice(price - previous);
+  const change = roundPrice(instrument, price - previous);
   return {
     symbol: instrument.symbol,
     price,
