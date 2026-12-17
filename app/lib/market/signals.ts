@@ -15,6 +15,8 @@ import { formatCurrency, formatPercent } from '@/app/lib/utils';
 export const BIG_MOVE_PERCENT = 2.5;
 export const MIN_STREAK = 4;
 export const HEAVY_VOLUME_RATIO = 1.5;
+/** A cross must clear the average by this much, or a price hugging it flips all day. */
+export const CROSS_MARGIN = 0.005;
 
 const average = (values: number[]) =>
   values.reduce((sum, v) => sum + v, 0) / Math.max(values.length, 1);
@@ -104,8 +106,10 @@ export function deriveSignals(facts: MarketFacts, quote: Quote): Signal[] {
     });
   }
 
-  const crossedUp = facts.previousClose < facts.ma50 && price > facts.ma50;
-  const crossedDown = facts.previousClose > facts.ma50 && price < facts.ma50;
+  const crossedUp =
+    facts.previousClose < facts.ma50 && price > facts.ma50 * (1 + CROSS_MARGIN);
+  const crossedDown =
+    facts.previousClose > facts.ma50 && price < facts.ma50 * (1 - CROSS_MARGIN);
   if (crossedUp || crossedDown) {
     add({
       kind: 'ma-cross',

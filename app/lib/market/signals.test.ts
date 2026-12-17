@@ -72,13 +72,16 @@ describe('deriveSignals', () => {
   });
 
   it('reports a fresh cross of the 50-day average only on the crossing', () => {
-    expect(kinds({ ...facts, previousClose: 99 }, quote(100.5))).toEqual([
+    expect(kinds({ ...facts, previousClose: 99 }, quote(100.6))).toEqual([
       'ma-cross:up',
     ]);
-    expect(kinds({ ...facts, previousClose: 101 }, quote(99.5))).toEqual([
+    expect(kinds({ ...facts, previousClose: 101 }, quote(99.4))).toEqual([
       'ma-cross:down',
     ]);
-    expect(kinds({ ...facts, previousClose: 101 }, quote(100.5))).toEqual([]);
+    // Already above it yesterday: no news.
+    expect(kinds({ ...facts, previousClose: 101 }, quote(100.6))).toEqual([]);
+    // Within the 0.5% margin it's noise, not a cross.
+    expect(kinds({ ...facts, previousClose: 99 }, quote(100.3))).toEqual([]);
   });
 
   it('reports streaks and heavy volume', () => {
