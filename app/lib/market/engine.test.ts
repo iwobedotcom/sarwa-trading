@@ -26,15 +26,18 @@ describe('priceAt', () => {
   });
 
   it('stays positive, finite and near its base level for every instrument over five years', () => {
+    // One assertion over the whole sweep: ~200 instruments × 600 samples of
+    // individual expects is slow enough to trip the test timeout.
+    const outOfRange: string[] = [];
     for (const instrument of instruments) {
       for (let t = NOW - 5 * 365 * DAY; t <= NOW; t += 3 * DAY) {
-        const price = priceAt(instrument, t);
-        expect(Number.isFinite(price)).toBe(true);
-        expect(price).toBeGreaterThan(0);
-        expect(price / instrument.basePrice).toBeGreaterThan(0.2);
-        expect(price / instrument.basePrice).toBeLessThan(3);
+        const ratio = priceAt(instrument, t) / instrument.basePrice;
+        if (!(Number.isFinite(ratio) && ratio > 0.2 && ratio < 3)) {
+          outOfRange.push(`${instrument.symbol} @ ${t}: ${ratio}`);
+        }
       }
     }
+    expect(outOfRange).toEqual([]);
   });
 
   it('keeps present-day prices within 40% of their familiar level', () => {
