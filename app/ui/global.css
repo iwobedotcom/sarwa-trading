@@ -1,8 +1,105 @@
 @import 'tailwindcss';
 
-/* Design tokens (dark/light themes) land in the design-system step. */
+/* Theme is a class on <html> (set by next-themes), not the OS media query. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Components use only these semantic names (bg-surface, text-muted,
+ * text-positive...), never raw colours, so both themes stay in sync.
+ * Light theme is the default; .dark overrides it.
+ */
+:root {
+  --background: #f6f6f8;
+  --surface: #ffffff;
+  --surface-raised: #f1f1f4;
+  --border: #e6e6eb;
+  --border-strong: #d4d4dc;
+  --foreground: #0f0f14;
+  --muted: #6b6b78;
+  --subtle: #9a9aa6;
+  --accent: #4f46e5;
+  --accent-foreground: #ffffff;
+  --positive: #0f9f5a;
+  --negative: #e0343f;
+  --warning: #c27c0e;
+  --chart-grid: #ececf1;
+  --focus-ring: #4f46e5;
+}
+
+.dark {
+  --background: #0c0c0e;
+  --surface: #131316;
+  --surface-raised: #1a1a1e;
+  --border: #232328;
+  --border-strong: #2e2e35;
+  --foreground: #ededf0;
+  --muted: #8c8c96;
+  --subtle: #5f5f69;
+  --accent: #7c74ff;
+  --accent-foreground: #ffffff;
+  --positive: #2fc178;
+  --negative: #f2545e;
+  --warning: #e5a83b;
+  --chart-grid: #1d1d22;
+  --focus-ring: #8f88ff;
+  color-scheme: dark;
+}
 
 @theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-chart-grid: var(--chart-grid);
+  --color-focus-ring: var(--focus-ring);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --animate-flash-up: flash-up 900ms ease-out;
+  --animate-flash-down: flash-down 900ms ease-out;
+  --animate-shimmer: shimmer 1.6s infinite;
+
+  @keyframes flash-up {
+    from {
+      background-color: color-mix(in oklab, var(--positive) 22%, transparent);
+    }
+  }
+  @keyframes flash-down {
+    from {
+      background-color: color-mix(in oklab, var(--negative) 22%, transparent);
+    }
+  }
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
 }

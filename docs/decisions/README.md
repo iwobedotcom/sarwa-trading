@@ -2,11 +2,12 @@
 
 Short notes recording the choices made while building Sarwa Trading and the reasons for them. New records are added with the `log-decision` skill (`.claude/skills/log-decision`).
 
-| #                                               | Decision                                                    |
-| ----------------------------------------------- | ----------------------------------------------------------- |
-| [0001](0001-nextjs-16-with-cache-components.md) | Next.js 16 with Cache Components and the React Compiler     |
-| [0002](0002-follow-next-learn-conventions.md)   | Follow the next-learn dashboard's structure and conventions |
-| [0003](0003-dark-first-dashboard-design.md)     | Dark-first dashboard design with a light theme              |
-| [0004](0004-realtime-price-architecture.md)     | Mock WebSocket server behind a swappable `PriceFeed`        |
-| [0005](0005-watchlist-in-a-cookie.md)           | Store the watchlist in a cookie via a Server Action         |
-| [0006](0006-ai-workflow-setup.md)               | Commit the AI workflow (CLAUDE.md, skills, hooks)           |
+| #                                                | Decision                                                    |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| [0001](0001-nextjs-16-with-cache-components.md)  | Next.js 16 with Cache Components and the React Compiler     |
+| [0002](0002-follow-next-learn-conventions.md)    | Follow the next-learn dashboard's structure and conventions |
+| [0003](0003-dark-first-dashboard-design.md)      | Dark-first dashboard design with a light theme              |
+| [0004](0004-realtime-price-architecture.md)      | Mock WebSocket server behind a swappable `PriceFeed`        |
+| [0005](0005-watchlist-in-a-cookie.md)            | Store the watchlist in a cookie via a Server Action         |
+| [0006](0006-ai-workflow-setup.md)                | Commit the AI workflow (CLAUDE.md, skills, hooks)           |
+| [0007](0007-theming-with-css-variable-tokens.md) | Theming with CSS-variable tokens and next-themes            |
