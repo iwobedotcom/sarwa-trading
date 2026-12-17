@@ -41,11 +41,11 @@ export default function Page(props: PageProps<'/'>) {
       <Suspense fallback={<MarketStatsSkeleton />}>
         <MarketStats searchParams={props.searchParams} />
       </Suspense>
-      <Suspense fallback={<SignalsSkeleton />}>
-        <MarketSignals searchParams={props.searchParams} />
-      </Suspense>
       <Suspense fallback={<StockTableSkeleton />}>
         <StockTable searchParams={props.searchParams} />
+      </Suspense>
+      <Suspense fallback={<SignalsSkeleton />}>
+        <MarketSignals searchParams={props.searchParams} />
       </Suspense>
     </>
   );
