@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import RecentlyViewed from '@/app/ui/activity/recently-viewed';
 import { MarketStats, Ticker } from '@/app/ui/markets/market-overview';
 import MarketPicker from '@/app/ui/markets/market-picker';
 import StockTable from '@/app/ui/markets/stock-table';
@@ -40,6 +41,10 @@ export default function Page(props: PageProps<'/'>) {
       </Suspense>
       <Suspense fallback={<MarketStatsSkeleton />}>
         <MarketStats searchParams={props.searchParams} />
+      </Suspense>
+      {/* No skeleton: most first visits have nothing to show here. */}
+      <Suspense fallback={null}>
+        <RecentlyViewed />
       </Suspense>
       <Suspense fallback={<StockTableSkeleton />}>
         <StockTable searchParams={props.searchParams} />

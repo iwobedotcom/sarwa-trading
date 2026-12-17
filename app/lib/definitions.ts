@@ -107,3 +107,8 @@ export type Signal = {
   /** Higher sorts first; comparable across kinds. */
   strength: number;
 };
+
+export type ActivityKind = 'view' | 'star' | 'unstar';
+
+/** Something the visitor did, kept in their browser only. `at` is epoch milliseconds. */
+export type ActivityEvent = { kind: ActivityKind; symbol: string; at: number };

@@ -86,7 +86,7 @@ async function EmptyWatchlist() {
         >
           Today&apos;s biggest movers
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {picks.map((row) => (
             <WatchCard key={row.instrument.symbol} row={row} starred={false} />
           ))}
@@ -114,7 +114,7 @@ export default async function WatchlistGrid() {
           live
         </p>
       </div>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
         {rows.map((row) => (
           <WatchCard key={row.instrument.symbol} row={row} starred />
         ))}

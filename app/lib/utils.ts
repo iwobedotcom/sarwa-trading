@@ -78,6 +78,24 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
 export const formatTime = (timestamp: number) =>
   timeFormatter.format(timestamp);
 
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+});
+
+/** "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", then "12 Dec". */
+export function formatRelativeTime(at: number, now: number) {
+  const minutes = Math.floor((now - at) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days} days ago`;
+  return dateFormatter.format(at);
+}
+
 export type Direction = 'up' | 'down' | 'flat';
 
 export const directionOf = (change: number): Direction =>

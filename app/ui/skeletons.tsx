@@ -115,7 +115,7 @@ export function WatchlistSkeleton() {
   return (
     <div>
       <Bone className="h-4 w-32" />
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <Card key={i} className={clsx(shimmer, 'h-[150px] p-4 md:p-5')}>
             <div className="flex items-center gap-3">
@@ -168,5 +168,24 @@ export function SignalsSkeleton({ rows = 3 }: { rows?: number }) {
 export function MarketPickerSkeleton() {
   return (
     <div className="h-10 w-full rounded-xl border border-border bg-surface/70 sm:w-60" />
+  );
+}
+
+export function ActivityFeedSkeleton() {
+  return (
+    <Card className={clsx(shimmer, 'p-5 md:p-6')}>
+      <Bone className="h-4 w-28" />
+      <Bone className="mt-2 h-3 w-40" />
+      {Array.from({ length: 4 }, (_, i) => (
+        <div key={i} className="mt-5 flex items-center gap-3">
+          <Bone className="size-8 shrink-0 rounded-lg" />
+          <div className="grow">
+            <Bone className="h-3.5 w-28" />
+            <Bone className="mt-2 h-3 w-20" />
+          </div>
+          <Bone className="h-3 w-12" />
+        </div>
+      ))}
+    </Card>
   );
 }

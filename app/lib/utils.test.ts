@@ -7,6 +7,7 @@ import {
   parsePage,
   parseChartType,
   parseRange,
+  formatRelativeTime,
 } from '@/app/lib/utils';
 
 describe('parseRange', () => {
@@ -70,5 +71,21 @@ describe('URL helpers', () => {
     expect(generatePagination(2, 10)).toEqual([1, 2, 3, '...', 9, 10]);
     expect(generatePagination(9, 10)).toEqual([1, 2, '...', 8, 9, 10]);
     expect(generatePagination(5, 10)).toEqual([1, '...', 4, 5, 6, '...', 10]);
+  });
+});
+
+describe('formatRelativeTime', () => {
+  const now = Date.UTC(2026, 11, 17, 12, 0);
+  const ago = (ms: number) => formatRelativeTime(now - ms, now);
+  const MIN = 60_000;
+
+  it('reads naturally from seconds to weeks', () => {
+    expect(ago(20_000)).toBe('just now');
+    expect(ago(-5_000)).toBe('just now');
+    expect(ago(5 * MIN)).toBe('5 min ago');
+    expect(ago(3 * 60 * MIN)).toBe('3 h ago');
+    expect(ago(30 * 60 * MIN)).toBe('yesterday');
+    expect(ago(4 * 24 * 60 * MIN)).toBe('4 days ago');
+    expect(ago(10 * 24 * 60 * MIN)).toBe('7 Dec');
   });
 });

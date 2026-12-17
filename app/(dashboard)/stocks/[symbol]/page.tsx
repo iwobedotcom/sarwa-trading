@@ -8,6 +8,7 @@ import {
   RelatedStocksSkeleton,
   SignalsSkeleton,
 } from '@/app/ui/skeletons';
+import TrackView from '@/app/ui/activity/track-view';
 import ChartSection from '@/app/ui/stock/chart-section';
 import KeyStats from '@/app/ui/stock/key-stats';
 import RelatedStocks from '@/app/ui/stock/related-stocks';
@@ -41,6 +42,7 @@ export default async function Page(props: PageProps<'/stocks/[symbol]'>) {
   const { symbol } = instrument;
   return (
     <>
+      <TrackView symbol={symbol} />
       <StockHeader instrument={instrument} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">

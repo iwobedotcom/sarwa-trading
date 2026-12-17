@@ -14,6 +14,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { readRecentViews } from '@/app/lib/activity-client';
 import { instruments } from '@/app/lib/market/instruments';
 import type { MarketId } from '@/app/lib/definitions';
 import { getMarket } from '@/app/lib/market/markets';
@@ -81,16 +82,30 @@ function score(item: Item, query: string) {
   return symbol.includes(query) || name.includes(query) ? 1 : 0;
 }
 
-function search(raw: string) {
+const STOCKS_BY_SYMBOL = new Map(
+  STOCKS.map((item) => [item.label, item] as const),
+);
+
+/** With no query, the stocks you opened last come first. */
+function search(raw: string, recent: readonly string[]) {
   const query = raw.trim().toLowerCase();
-  if (!query) return { stocks: STOCKS.slice(0, 6), pages: PAGES };
+  if (!query) {
+    const recentItems = recent.flatMap((s) => STOCKS_BY_SYMBOL.get(s) ?? []);
+    return recentItems.length > 0
+      ? { stocks: recentItems.slice(0, 6), pages: PAGES, recent: true }
+      : { stocks: STOCKS.slice(0, 6), pages: PAGES, recent: false };
+  }
   const ranked = (items: Item[]) =>
     items
       .map((item) => ({ item, score: score(item, query) }))
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((r) => r.item);
-  return { stocks: ranked(STOCKS).slice(0, 8), pages: ranked(PAGES) };
+  return {
+    stocks: ranked(STOCKS).slice(0, 8),
+    pages: ranked(PAGES),
+    recent: false,
+  };
 }
 
 const noopSubscribe = () => () => {};
@@ -119,15 +134,17 @@ export default function CommandMenu() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
   const isMac = useIsMac();
 
-  const { stocks, pages } = search(query);
+  const { stocks, pages, recent: showingRecent } = search(query, recent);
   const items = [...stocks, ...pages];
   const activeItem = items[Math.min(active, items.length - 1)];
 
   function show() {
     setQuery('');
     setActive(0);
+    setRecent(readRecentViews().map((view) => view.symbol));
     setOpen(true);
     dialogRef.current?.showModal();
     inputRef.current?.focus();
@@ -286,7 +303,7 @@ export default function CommandMenu() {
                   role="presentation"
                   className="px-3 pt-2 pb-1.5 text-[11px] font-medium tracking-[0.12em] text-subtle uppercase"
                 >
-                  Stocks
+                  {showingRecent ? 'Recently viewed' : 'Stocks'}
                 </li>
               ) : null}
               {stocks.map(option)}

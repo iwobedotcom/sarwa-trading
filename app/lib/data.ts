@@ -1,7 +1,16 @@
 import { cacheLife, io } from 'next/cache';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
+import {
+  ACTIVITY_COOKIE,
+  mergeActivity,
+  parseStarEvents,
+  parseViews,
+  RECENT_VIEWS_COOKIE,
+  serializeViews,
+} from '@/app/lib/activity';
 import type {
+  ActivityEvent,
   Candle,
   Instrument,
   MarketFacts,
@@ -155,6 +164,43 @@ export async function fetchWatchlistRows(): Promise<MarketRow[]> {
   ]);
   const bySymbol = new Map(rows.map((row) => [row.instrument.symbol, row]));
   return symbols.flatMap((symbol) => bySymbol.get(symbol) ?? []);
+}
+
+/** Stocks this browser opened recently, newest first, with snapshot prices. */
+export async function fetchRecentlyViewed(limit = 6) {
+  const [store, rows] = await Promise.all([cookies(), fetchMarketSnapshot()]);
+  const views = parseViews(store.get(RECENT_VIEWS_COOKIE)?.value);
+  const bySymbol = new Map(rows.map((row) => [row.instrument.symbol, row]));
+  return {
+    // What was rendered, so the browser can tell when its cookie has moved on.
+    rendered: serializeViews(views),
+    rows: views
+      .slice(0, limit)
+      .flatMap((view) => bySymbol.get(view.symbol) ?? []),
+  };
+}
+
+export type ActivityItem = ActivityEvent & { name: string };
+
+/** Views and watchlist changes as one timeline, newest first. */
+export async function fetchActivity(limit = 10) {
+  const store = await cookies();
+  const views = parseViews(store.get(RECENT_VIEWS_COOKIE)?.value);
+  const events = mergeActivity(
+    views,
+    parseStarEvents(store.get(ACTIVITY_COOKIE)?.value),
+    limit,
+  );
+  return {
+    rendered: serializeViews(views),
+    // Request time, so relative times render the same on the server and in the first
+    // client render.
+    now: Date.now(),
+    items: events.flatMap((event): ActivityItem[] => {
+      const instrument = getInstrument(event.symbol);
+      return instrument ? [{ ...event, name: instrument.name }] : [];
+    }),
+  };
 }
 
 /** What the client needs to derive live signals for one stock. */
