@@ -110,3 +110,37 @@ export function RelatedStocksSkeleton() {
     </Card>
   );
 }
+
+export function WatchlistSkeleton() {
+  return (
+    <div>
+      <Bone className="h-4 w-32" />
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Card key={i} className={clsx(shimmer, 'h-[150px] p-4 md:p-5')}>
+            <div className="flex items-center gap-3">
+              <Bone className="size-10 shrink-0 rounded-xl" />
+              <div>
+                <Bone className="h-3.5 w-14" />
+                <Bone className="mt-2 h-3 w-28" />
+              </div>
+            </div>
+            <Bone className="mt-6 h-6 w-28" />
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StarButtonSkeleton({
+  variant = 'icon',
+}: {
+  variant?: 'icon' | 'pill';
+}) {
+  return variant === 'pill' ? (
+    <div className="h-9 w-24 rounded-xl border border-border bg-surface/60" />
+  ) : (
+    <div className="size-8" />
+  );
+}

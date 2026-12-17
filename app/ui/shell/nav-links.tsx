@@ -16,7 +16,12 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function NavLinks() {
+/** `badges` lets the server stream in per-link extras (e.g. the watchlist count). */
+export default function NavLinks({
+  badges = {},
+}: {
+  badges?: Partial<Record<string, React.ReactNode>>;
+}) {
   const pathname = usePathname();
 
   return (
@@ -50,6 +55,7 @@ export default function NavLinks() {
               aria-hidden
             />
             <span>{link.name}</span>
+            {badges[link.href]}
           </Link>
         );
       })}

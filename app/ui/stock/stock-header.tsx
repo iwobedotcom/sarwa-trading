@@ -1,6 +1,9 @@
+import { Suspense } from 'react';
 import type { Instrument } from '@/app/lib/definitions';
 import { LiveChangeBadge } from '@/app/ui/live-price';
+import { StarButtonSkeleton } from '@/app/ui/skeletons';
 import StockAvatar from '@/app/ui/stock-avatar';
+import StarToggle from '@/app/ui/watchlist/star-toggle';
 
 export default function StockHeader({
   instrument,
@@ -10,7 +13,7 @@ export default function StockHeader({
   return (
     <div className="mb-6 flex items-center gap-3 md:mb-8 md:gap-4">
       <StockAvatar symbol={instrument.symbol} size="lg" />
-      <div className="min-w-0">
+      <div className="min-w-0 grow">
         <div className="flex items-center gap-2.5">
           <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[34px]">
             {instrument.symbol}
@@ -29,6 +32,9 @@ export default function StockHeader({
           {instrument.sector}
         </p>
       </div>
+      <Suspense fallback={<StarButtonSkeleton variant="pill" />}>
+        <StarToggle symbol={instrument.symbol} variant="pill" />
+      </Suspense>
     </div>
   );
 }

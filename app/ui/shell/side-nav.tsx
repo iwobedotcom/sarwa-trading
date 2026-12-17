@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import SarwaLogo from '@/app/ui/sarwa-logo';
 import FeedStatusCard from '@/app/ui/shell/feed-status-card';
 import NavLinks from '@/app/ui/shell/nav-links';
+import WatchlistCount from '@/app/ui/watchlist/watchlist-count';
 
 export default function SideNav() {
   return (
@@ -18,7 +20,15 @@ export default function SideNav() {
           Markets
         </p>
         <div className="flex gap-1 md:flex-col">
-          <NavLinks />
+          <NavLinks
+            badges={{
+              '/watchlist': (
+                <Suspense fallback={null}>
+                  <WatchlistCount />
+                </Suspense>
+              ),
+            }}
+          />
         </div>
       </nav>
       <div className="mt-auto hidden md:block">

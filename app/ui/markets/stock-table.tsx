@@ -2,11 +2,16 @@ import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/16/solid';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import Link from 'next/link';
-import { fetchMarketSnapshot, type MarketRow } from '@/app/lib/data';
+import {
+  fetchMarketSnapshot,
+  fetchWatchlist,
+  type MarketRow,
+} from '@/app/lib/data';
 import { Card, CardHeader } from '@/app/ui/card';
 import { LiveChangeBadge, LivePrice } from '@/app/ui/live-price';
 import Sparkline from '@/app/ui/sparkline';
 import StockAvatar from '@/app/ui/stock-avatar';
+import StarButton from '@/app/ui/watchlist/star-button';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 type SortKey = 'symbol' | 'price' | 'change';
@@ -98,9 +103,10 @@ export default async function StockTable({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const [params, rows] = await Promise.all([
+  const [params, rows, watchlist] = await Promise.all([
     searchParams,
     fetchMarketSnapshot(),
+    fetchWatchlist(),
   ]);
   const { sort, dir, query } = parseParams(params);
 
@@ -140,12 +146,15 @@ export default async function StockTable({
             </caption>
             <thead className="text-left text-xs text-muted">
               <tr>
+                <th scope="col" className="w-10 py-2.5 pl-2">
+                  <span className="sr-only">Watchlist</span>
+                </th>
                 <SortHeader
                   label="Name"
                   column="symbol"
                   current={{ sort, dir }}
                   params={params}
-                  className="pl-4"
+                  className="pl-1"
                 />
                 <th
                   scope="col"
@@ -184,7 +193,13 @@ export default async function StockTable({
                   key={instrument.symbol}
                   className="group relative transition-colors hover:bg-surface-raised/60 [&>td]:border-t [&>td]:border-border [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
                 >
-                  <td className="py-3 pr-3 pl-4">
+                  <td className="py-3 pl-2">
+                    <StarButton
+                      symbol={instrument.symbol}
+                      starred={watchlist.includes(instrument.symbol)}
+                    />
+                  </td>
+                  <td className="py-3 pr-3 pl-1">
                     <div className="flex items-center gap-3">
                       <StockAvatar symbol={instrument.symbol} size="sm" />
                       <div className="min-w-0">

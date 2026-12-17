@@ -1,5 +1,8 @@
-import PageHeader from '@/app/ui/page-header';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import PageHeader from '@/app/ui/page-header';
+import { WatchlistSkeleton } from '@/app/ui/skeletons';
+import WatchlistGrid from '@/app/ui/watchlist/watchlist-grid';
 
 export const metadata: Metadata = {
   title: 'Watchlist',
@@ -12,9 +15,9 @@ export default function Page() {
         title="Watchlist"
         description="The stocks you've starred, all in one place."
       />
-      <section className="rounded-2xl border border-border surface-card p-6 text-sm text-muted">
-        Starred stocks land here in step 7.
-      </section>
+      <Suspense fallback={<WatchlistSkeleton />}>
+        <WatchlistGrid />
+      </Suspense>
     </>
   );
 }
