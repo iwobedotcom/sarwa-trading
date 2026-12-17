@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// End-to-end tests run against the production build (`pnpm build` first). Without
-// NEXT_PUBLIC_MARKET_FEED_URL the build simulates prices in the browser, so no feed
-// server is needed and runs are repeatable. Port 3100 keeps clear of `pnpm dev`.
+// End-to-end tests run against the production build (`pnpm build` first), with prices
+// pushed by the real mock feed server, as `pnpm start` runs it. The app uses port 3100 to
+// keep clear of `pnpm dev`; the feed must be on 4001, where the build looks for it, so a
+// local run reuses a feed that `pnpm dev` already started. Tests never stop the feed:
+// connection failures are simulated per page (see e2e/live-feed.spec.ts).
 const PORT = 3100;
 
 export default defineConfig({
@@ -24,10 +26,18 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `pnpm exec next start -p ${PORT}`,
-    url: `http://localhost:${PORT}/en`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm feed',
+      url: 'http://localhost:4001/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: `pnpm exec next start -p ${PORT}`,
+      url: `http://localhost:${PORT}/en`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });
