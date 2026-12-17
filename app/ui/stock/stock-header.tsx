@@ -20,7 +20,7 @@ export default function StockHeader({
           </h1>
           <LiveChangeBadge symbol={instrument.symbol} />
         </div>
-        <p className="mt-0.5 text-sm text-muted md:text-[15px]">
+        <p className="mt-0.5 truncate text-sm text-muted md:text-[15px]">
           {instrument.name}
           <span aria-hidden className="mx-1.5 text-subtle">
             ·

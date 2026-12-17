@@ -5,6 +5,12 @@ import TopBar from '@/app/ui/shell/top-bar';
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <div className="md:h-dvh md:p-3 lg:p-4">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      >
+        Skip to content
+      </a>
       <div className="relative flex min-h-dvh flex-col bg-background md:h-full md:min-h-0 md:flex-row md:overflow-hidden md:rounded-[28px] md:border md:border-border md:shadow-frame">
         <aside className="shrink-0 border-b border-border md:w-64 md:border-r md:border-b-0">
           <SideNav />
@@ -15,7 +21,11 @@ export default function Layout({ children }: LayoutProps<'/'>) {
             className="pointer-events-none absolute inset-x-0 top-0 h-[480px] ambient-glow"
           />
           <TopBar />
-          <main className="relative mx-auto w-full max-w-[1360px] grow px-4 py-6 md:px-8 md:py-8">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="relative mx-auto w-full max-w-[1360px] grow px-4 py-6 focus:outline-none md:px-8 md:py-8"
+          >
             {children}
           </main>
         </div>

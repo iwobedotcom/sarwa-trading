@@ -181,7 +181,10 @@ export default function StockChart({
             bottomColor: (rising ? theme.positiveArea : theme.negativeArea)[1],
             lineWidth: 2,
             priceLineStyle: LineStyle.Dashed,
-            lastPriceAnimation: LastPriceAnimationMode.OnDataUpdate,
+            lastPriceAnimation: matchMedia('(prefers-reduced-motion: reduce)')
+              .matches
+              ? LastPriceAnimationMode.Disabled
+              : LastPriceAnimationMode.OnDataUpdate,
             crosshairMarkerRadius: 4,
           })
         : chart.addSeries(CandlestickSeries, {
