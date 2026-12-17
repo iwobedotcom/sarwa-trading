@@ -1,8 +1,10 @@
 import { io } from 'next/cache';
+import { cookies } from 'next/headers';
 import { cache } from 'react';
 import type { Candle, Instrument, Quote, Range } from '@/app/lib/definitions';
 import { getCandles, getSparkline, quoteAt } from '@/app/lib/market/engine';
 import { getInstrument, instruments } from '@/app/lib/market/instruments';
+import { parseWatchlist, WATCHLIST_COOKIE } from '@/app/lib/watchlist';
 
 export type MarketRow = {
   instrument: Instrument;
@@ -110,4 +112,20 @@ export async function fetchRelatedStocks(
         Math.abs(b.quote.changePercent) - Math.abs(a.quote.changePercent),
     );
   return [...sameSector, ...movers].slice(0, limit);
+}
+
+/** The visitor's starred symbols, oldest first. */
+export const fetchWatchlist = cache(async (): Promise<string[]> => {
+  const store = await cookies();
+  return parseWatchlist(store.get(WATCHLIST_COOKIE)?.value);
+});
+
+/** Snapshot rows for the starred stocks, in the order they were starred. */
+export async function fetchWatchlistRows(): Promise<MarketRow[]> {
+  const [symbols, rows] = await Promise.all([
+    fetchWatchlist(),
+    fetchMarketSnapshot(),
+  ]);
+  const bySymbol = new Map(rows.map((row) => [row.instrument.symbol, row]));
+  return symbols.flatMap((symbol) => bySymbol.get(symbol) ?? []);
 }
